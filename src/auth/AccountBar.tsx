@@ -5,11 +5,13 @@ import { createPortal } from 'react-dom';
 import type { Messages } from '../i18n/en';
 import { useAuth } from './AuthProvider';
 import { loginPath } from './RequireRole';
+import { isStudentCodingView } from '../app/AccountControlsTarget';
 
 /** Who is signed in, with a clearly visible sign-out button for shared classroom computers. */
 export function AccountBar({ messages: t, target }: { messages: Messages; target: HTMLElement | null }) {
   const { state, signOut } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   if (state.status === 'signed-out') return <HeaderSignIn target={target} label={t.signIn} />;
   if (state.status !== 'signed-in' || !target) return null;
   const { profile } = state;
@@ -18,6 +20,12 @@ export function AccountBar({ messages: t, target }: { messages: Messages; target
     await signOut();
     void navigate(loginPath(profile.role), { replace: true });
   };
+
+  if (profile.role === 'student' && isStudentCodingView(pathname)) return createPortal(<div className="coding-account-actions">
+    <span className="sr-only">{profile.displayName} (uczeń)</span>
+    <Link to="/student/help" className="coding-rail-button" aria-label="Pomoc" title="Pomoc"><Icon kind="help" /></Link>
+    <Button unstyled type="button" className="coding-rail-button" aria-label={t.signOut} title={`${profile.displayName} · ${t.signOut}`} onClick={() => void handleSignOut()}><Icon kind="logout" /></Button>
+  </div>, target);
 
   return createPortal(<>
       <p className="header-account-summary">

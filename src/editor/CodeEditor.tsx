@@ -14,6 +14,7 @@ interface Props {
   label: string;
   helpId: string;
   readOnly?: boolean;
+  autoHeight?: boolean;
 }
 
 const editorTheme = EditorView.theme({
@@ -49,7 +50,7 @@ const highlighting = HighlightStyle.define([
   { tag: tags.operator, color: '#ecf5ff' },
 ]);
 
-export function CodeEditor({ value, onChange, onRun, label, helpId, readOnly = false }: Props) {
+export function CodeEditor({ value, onChange, onRun, label, helpId, readOnly = false, autoHeight = false }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const callbacks = useRef({ onChange, onRun });
@@ -112,5 +113,5 @@ export function CodeEditor({ value, onChange, onRun, label, helpId, readOnly = f
     view.current?.dispatch({ effects: editing.current.reconfigure([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]) });
   }, [label, helpId, readOnly]);
 
-  return <div className="code-editor" ref={host} />;
+  return <div className={`code-editor${autoHeight ? ' code-editor-auto' : ''}`} ref={host} />;
 }

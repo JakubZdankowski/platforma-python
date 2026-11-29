@@ -1,6 +1,12 @@
 import { downloadFile } from '../app/downloadFile';
+import { serializeNotebook, type LessonNotebook } from '../lessons/notebookFormat.mjs';
 
 export type LessonInstructionsFormat = 'md' | 'html';
+
+export function downloadLessonNotebook(lesson: LessonNotebook) {
+  const filename = `${lesson.slug}.md`;
+  downloadFile(serializeNotebook(lesson), filename, 'text/markdown;charset=utf-8');
+}
 
 interface InstructionsSection {
   title: string;

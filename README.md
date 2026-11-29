@@ -1,5 +1,9 @@
 # Kurs programowania w języku Python
 
+Lekcje ucznia mają układ notebooka: treść, automatycznie rosnący edytor i wynik.
+Pełną lekcję można importować i eksportować jako jeden plik Markdown z krokami `##`.
+Format, zachowanie postępu i wymagana migracja: [notebook-lessons.md](docs/notebook-lessons.md).
+
 Proste środowisko do nauki Pythona w przeglądarce, przeznaczone docelowo do lekcji z dziećmi w wieku około 9–12 lat.
 
 Obecny zakres: M1–M3 oraz kroki **A — lekcje i autosave**, **B — dashboard i podgląd pracy klasy**, **C — publikacja na GitHub Pages i hostowanym Supabase** z [planu MVP](docs/mvp-plan.md). Aplikacja: https://jakubzdankowski.github.io/platforma-python/.

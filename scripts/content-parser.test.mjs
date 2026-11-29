@@ -1,6 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseExercise, readCourse } from './content-parser.mjs';
+import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { serializeNotebook } from '../src/lessons/notebookFormat.mjs';
 
 const document = (body) => `---\ntitle: "Zażółć gęślą jaźń"\nruntime: python-console\n---\n${body}`;
 test('extracts starter and removes solutions without damaging ordinary fenced code', () => {
@@ -24,4 +28,26 @@ test('loads the public sample course in lesson/exercise order', async () => {
   const lessons = await readCourse('course-example');
   assert.equal(lessons.length, 1);
   assert.deepEqual(lessons[0].exercises.map((e) => e.runtime_type), ['python-console', 'python-turtle']);
+});
+
+test('reads a single notebook file, flat course, and lesson directory with stable keys', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'python-notebook-'));
+  const source = serializeNotebook({ slug: 'old-lesson-key', title: 'Nowa nazwa', exercises: [
+    { slug: 'exercise-02', title: 'Nowy tytuł', markdown: '## Zadanie\n\nNapisz kod.', code: '', runtime: 'python-console', hidden: false },
+  ] });
+  try {
+    const file = join(directory, 'renamed-file.md');
+    await writeFile(file, source);
+    const single = await readCourse(file);
+    assert.equal(single[0].slug, 'old-lesson-key');
+    assert.equal(single[0].notebook, true);
+    assert.equal(single[0].exercises[0].slug, 'exercise-02');
+    assert.equal(single[0].exercises[0].instructions_markdown, '### Zadanie\n\nNapisz kod.');
+    assert.deepEqual(await readCourse(directory), single);
+    const subdirectory = join(directory, 'old-directory');
+    await mkdir(subdirectory);
+    await writeFile(join(subdirectory, 'lesson.md'), source);
+    assert.deepEqual(await readCourse(subdirectory), single);
+    await assert.rejects(readCourse(directory), /Duplicate lesson slug/);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

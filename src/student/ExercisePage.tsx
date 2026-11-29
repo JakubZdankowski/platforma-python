@@ -10,6 +10,7 @@ import { TurtlePanel } from '../turtle/TurtlePanel';
 import { PanelResizer } from './PanelResizer';
 import { SampleExercisePicker } from './SampleExercisePicker';
 import type { Messages, Locale } from '../i18n/en';
+import { NotebookPage } from './NotebookPage';
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor').then((module) => ({ default: module.CodeEditor })));
 
@@ -32,11 +33,13 @@ interface Props {
   readOnly?: boolean;
   completed?: boolean;
   switching?: boolean;
+  notebook?: boolean;
+  onBusyChange?: (busy: boolean) => void;
   onCompletedChange?: (completed: boolean) => void;
 }
 
 export function ExercisePage({ messages: t, locale, exercise, exercises, exerciseIndex, code, onChange: setCode,
-  onSelect, lessonTitle, saveStatus, beforeRun, onRunResult, onReset, backLink, warning, readOnly = false, completed, onCompletedChange, switching = false }: Props) {
+  onSelect, lessonTitle, saveStatus, beforeRun, onRunResult, onReset, backLink, warning, readOnly = false, completed, onCompletedChange, switching = false, notebook = false, onBusyChange }: Props) {
   const turtleEnabled = exercise.runtimeType === 'python-turtle';
   const [activePanel, setActivePanel] = useState<'instructions' | 'contents' | null>('instructions');
   useEffect(() => { setActivePanel('instructions'); }, [exercise.id]);
@@ -50,8 +53,19 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
   const runner = usePythonRunner();
   const [preparing, setPreparing] = useState(false);
   const preparingRef = useRef(false);
+  const [selecting, setSelecting] = useState(false);
+  const selectingRef = useRef(false);
+  const previousExercise = useRef(exercise.id);
+  useEffect(() => {
+    if (previousExercise.current !== exercise.id) {
+      previousExercise.current = exercise.id;
+      runner.clear();
+    }
+  }, [exercise.id, runner.clear]);
+  const busy = runner.isBusy || preparing || switching || selecting;
+  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const run = useCallback(() => {
-    if (readOnly || switching || preparingRef.current || runner.isBusy) return;
+    if (readOnly || switching || selectingRef.current || preparingRef.current || runner.isBusy) return;
     preparingRef.current = true;
     setPreparing(true);
     void (async () => {
@@ -63,11 +77,35 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
     })();
   }, [readOnly, switching, runner.run, runner.isBusy, code, t.inputUnavailable, t.inputInitializationFailed, turtleEnabled, beforeRun, onRunResult]);
   const selectExercise = useCallback((index: number) => {
-    if (index < 0 || index >= exercises.length || index === exerciseIndex || preparingRef.current) return;
-    void onSelect(index);
-    runner.clear();
-  }, [exerciseIndex, exercises.length, onSelect, runner.clear]);
+    if (index < 0 || index >= exercises.length || index === exerciseIndex || preparingRef.current || selectingRef.current || runner.isBusy || switching) return;
+    selectingRef.current = true;
+    setSelecting(true);
+    void Promise.resolve().then(() => onSelect(index)).finally(() => { selectingRef.current = false; setSelecting(false); });
+  }, [exerciseIndex, exercises.length, onSelect, runner.isBusy, switching]);
   const output = <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} />;
+
+  if (notebook) return <NotebookPage messages={t} exercise={exercise} exercises={exercises} exerciseIndex={exerciseIndex}
+    lessonTitle={lessonTitle} backLink={backLink} warning={warning} busy={busy} readOnly={readOnly}
+    completed={completed} onCompletedChange={onCompletedChange} onSelect={selectExercise} saveStatus={saveStatus}
+    editor={<section className="editor-panel" aria-labelledby="editor-title">
+      <div className="panel-heading">
+        <h2 id="editor-title"><span className="sr-only">{t.editorTitle}</span><span className="coding-file-tab" aria-hidden="true"><Icon kind="code" size={16} />main.py</span></h2>
+        <div className="editor-toolbar editor-header-actions"><div className="run-controls">
+          <Button type="button" variant="primary" onClick={run} disabled={readOnly || busy} aria-keyshortcuts="Control+Enter Meta+Enter">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5 13 8l-9 5.5z" fill="currentColor" /></svg>{runner.status === 'error' ? t.retry : t.run}
+          </Button>
+          {runner.isBusy ? <Button type="button" variant="danger" onClick={runner.stop}><span className="stop-symbol" aria-hidden="true" />{t.stop}</Button> : <span className="shortcut">{t.shortcut}</span>}
+          {onReset && <Button type="button" variant="secondary" size="compact" className="reset-code-button" aria-label={t.resetCode} title={t.resetCode} disabled={readOnly || busy}
+            onClick={() => { if (window.confirm(t.confirmResetCode)) { onReset(); runner.clear(); } }}><Icon kind="refresh" size={18} /></Button>}
+        </div></div>
+      </div>
+      <Suspense fallback={<div className="code-editor editor-loading" role="status">{t.loadingEditor}</div>}>
+        <CodeEditor key={exercise.id} value={code} onChange={setCode} onRun={run} label={t.editorLabel} helpId="editor-help" readOnly={readOnly} autoHeight />
+      </Suspense>
+      <p id="editor-help" className="sr-only">{t.editorHelp}</p>
+    </section>}
+    drawing={turtleEnabled ? <TurtlePanel messages={t} drawing={runner.turtle} speed={runner.turtleSpeed} onSpeedChange={runner.setTurtleSpeed} canSkip={runner.isBusy} onSkip={runner.skipAnimation} /> : undefined}
+    output={output} />;
 
   return (
     <main className={`page${saveStatus ? ' saved-exercise' : ''}`}>

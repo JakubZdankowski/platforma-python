@@ -1,5 +1,6 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import { basename, join } from 'node:path';
+import { parseNotebook } from '../src/lessons/notebookFormat.mjs';
 
 // Deliberately small format: flat frontmatter, no YAML objects or dependencies.
 function parseDocument(source, filename) {
@@ -46,16 +47,20 @@ export function parseExercise(source, filename) {
 }
 
 export async function readCourse(directory) {
+  if ((await stat(directory)).isFile()) return [readNotebook(await readFile(directory, 'utf8'), directory, 0)];
   const entries = await readdir(directory, { withFileTypes: true });
   // Accept either a single lesson directory or a course with lesson subdirectories.
   const directories = entries.some((entry) => entry.name === 'lesson.md' && entry.isFile())
-    ? [directory] : entries.filter((entry) => entry.isDirectory()).map((entry) => join(directory, entry.name)).sort();
+    ? [directory] : entries.filter((entry) => entry.isDirectory() || entry.isFile() && entry.name.endsWith('.md') && entry.name.toLowerCase() !== 'readme.md').map((entry) => join(directory, entry.name)).sort();
   if (!directories.length) throw new Error('No lesson directories found');
   const lessons = [];
   for (const [position, path] of directories.entries()) {
+    if ((await stat(path)).isFile()) { lessons.push(readNotebook(await readFile(path, 'utf8'), path, position)); continue; }
     const slug = basename(path);
     if (!/^[a-z0-9][a-z0-9_-]*$/.test(slug)) throw new Error(`Invalid lesson directory slug: ${slug}`);
-    const { metadata } = parseDocument(await readFile(join(path, 'lesson.md'), 'utf8'), join(path, 'lesson.md'));
+    const source = await readFile(join(path, 'lesson.md'), 'utf8');
+    const { metadata } = parseDocument(source, join(path, 'lesson.md'));
+    if (metadata.format === 'notebook-v1') { lessons.push(readNotebook(source, join(path, 'lesson.md'), position)); continue; }
     const filenames = (await readdir(path)).filter((name) => /^exercise-\d+\.md$/.test(name)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
     if (!filenames.length) throw new Error(`${path}: no exercise-NN.md files`);
     const exercises = [];
@@ -64,5 +69,13 @@ export async function readCourse(directory) {
     }
     lessons.push({ slug, title: metadata.title, position, exercises });
   }
+  if (new Set(lessons.map(lesson => lesson.slug)).size !== lessons.length) throw new Error('Duplicate lesson slug');
   return lessons;
+}
+
+function readNotebook(source, filename, position) {
+  const lesson = parseNotebook(source, filename);
+  return { slug: lesson.slug, title: lesson.title, position, notebook: true,
+    exercises: lesson.exercises.map((exercise, position) => ({ slug: exercise.slug, title: exercise.title, position,
+      instructions_markdown: exercise.markdown, starter_code: exercise.code, runtime_type: exercise.runtime, is_hidden: exercise.hidden })) };
 }

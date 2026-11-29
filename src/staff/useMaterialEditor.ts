@@ -2,10 +2,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useAuth, useProfile } from '../auth/AuthProvider';
 import type { Json } from '../database/database.types';
+import { parseNotebook } from '../lessons/notebookFormat.mjs';
+import { mergeNotebookExercises, type ExerciseDraft } from './notebookDraft';
 
 type PublicationStatus = 'draft' | 'pending' | 'approved';
-interface ExerciseDraft { id?: string; title: string; markdown: string; code: string; runtime: string; hidden: boolean }
-const emptyExercise = (): ExerciseDraft => ({ title: 'Nowe ćwiczenie', markdown: '## Zadanie\n\nNapisz program, który wypisze Twoje imię.\n\n> Wskazówka: użyj `print()`.', code: 'print("Cześć!")', runtime: 'python-console', hidden: false });
+const newKey = (prefix: string) => `${prefix}-${crypto.randomUUID().replaceAll('-', '')}`;
+const emptyExercise = (): ExerciseDraft => ({ slug: newKey('exercise'), title: 'Nowe ćwiczenie', markdown: '### Zadanie\n\nNapisz program, który wypisze Twoje imię.\n\n> Wskazówka: użyj `print()`.', code: 'print("Cześć!")', runtime: 'python-console', hidden: false });
+const toDraft = (x: { id: string; slug: string; title: string; instructions_markdown: string; starter_code: string; runtime_type: string; is_hidden: boolean }): ExerciseDraft => ({
+  id: x.id, slug: x.slug, title: x.title, markdown: x.instructions_markdown, code: x.starter_code,
+  runtime: x.runtime_type as ExerciseDraft['runtime'], hidden: x.is_hidden,
+});
 
 /** Coordinates one mounted lesson draft; the database remains authoritative for permissions and saves. */
 export function useMaterialEditor(lessonId: string) {
@@ -13,7 +19,9 @@ export function useMaterialEditor(lessonId: string) {
   const admin = profile.role === 'admin', base = admin ? '/admin' : '/teacher';
   const [id, setId] = useState(lessonId === 'new' ? null : lessonId);
   const [title, setTitle] = useState('');
-  const [exercises, setExercises] = useState<ExerciseDraft[]>([emptyExercise()]);
+  const [slug, setSlug] = useState(() => newKey('lesson'));
+  const [imported, setImported] = useState(false);
+  const [exercises, setExercises] = useState<ExerciseDraft[]>(() => [emptyExercise()]);
   const [selected, setSelected] = useState(0);
   const [status, setStatus] = useState('draft');
   const [owner, setOwner] = useState(profile.id);
@@ -32,7 +40,9 @@ export function useMaterialEditor(lessonId: string) {
       if (l.error || e.error || !l.data) throw new Error('unavailable');
       if (!active) return;
       setTitle(l.data.title); setStatus(l.data.publication_status); setOwner(l.data.teacher_id);
-      setExercises(e.data.map(x => ({ id: x.id, title: x.title, markdown: x.instructions_markdown, code: x.starter_code, runtime: x.runtime_type, hidden: x.is_hidden })));
+      setSlug(l.data.slug);
+      setImported(false);
+      setExercises(e.data.map(toDraft));
       setSelected(0);
       setDirty(false);
     })().catch(() => { if (active) setError('Nie udało się wczytać lekcji lub nie masz do niej dostępu.'); }).finally(() => { if (active) setLoading(false); });
@@ -84,12 +94,15 @@ export function useMaterialEditor(lessonId: string) {
     finally { setBusy(false); }
   }
   async function save(nextStatus: PublicationStatus) {
+    if (!editable || busy) return;
     if (status === 'approved' && nextStatus === 'draft' && !window.confirm('Przywrócić lekcję do szkicu? Uczniowie stracą dostęp do ponownego zatwierdzenia.')) return;
     if (!title.trim() || exercises.some(x => !x.title.trim() || !x.markdown.trim())) { setNotice('Uzupełnij tytuł lekcji, tytuły ćwiczeń i instrukcje.'); return; }
     setBusy(true); setNotice('');
     try {
-      const payload = exercises.map(x => ({ id: x.id ?? null, title: x.title.trim(), markdown: x.markdown, code: x.code, runtime: x.runtime, hidden: x.hidden })) as Json;
-      const r = await client.rpc('save_material', { p_lesson_id: id, p_title: title.trim(), p_exercises: payload, p_status: nextStatus });
+      const payload = exercises.map(x => ({ id: x.id ?? null, slug: x.slug, title: x.title.trim(), markdown: x.markdown, code: x.code, runtime: x.runtime, hidden: x.hidden })) as Json;
+      const r = imported || !id
+        ? await client.rpc('save_notebook', { p_teacher_id: owner, p_slug: slug, p_title: title.trim(), p_exercises: payload, p_status: nextStatus })
+        : await client.rpc('save_material', { p_lesson_id: id, p_title: title.trim(), p_exercises: payload, p_status: nextStatus });
       if (r.error) throw r.error;
       setDirty(false); setId(r.data); setStatus(nextStatus); setNotice(nextStatus === 'pending' ? 'Wysłano do zatwierdzenia.' : nextStatus === 'approved' ? 'Lekcja zatwierdzona. Możesz dodać ją do modułu.' : 'Zapisano szkic.');
       if (lessonId !== r.data) void navigate(`${base}/materials/${r.data}`, { replace: true });
@@ -105,15 +118,42 @@ export function useMaterialEditor(lessonId: string) {
   }
   function copyToDraft() {
     setId(null); setStatus('draft'); setOwner(profile.id);
+    setSlug(newKey('lesson')); setImported(false);
     setExercises(prev => prev.map(x => ({ ...x, id: undefined })));
     setTitle(title + ' — kopia'); setDirty(true);
   }
+  async function importNotebook(source: string) {
+    if (!editable || busy) return;
+    setBusy(true); setNotice('');
+    try {
+      const notebook = parseNotebook(source);
+      if (id && notebook.slug !== slug) throw new Error('Plik ma inny klucz lekcji. Otwórz właściwą lekcję albo zaimportuj plik w nowej lekcji.');
+      let original = id || dirty ? exercises : [];
+      let existingLesson = null;
+      if (!id) {
+        const result = await client.from('lessons').select('*').eq('teacher_id', profile.id).eq('slug', notebook.slug).maybeSingle();
+        if (result.error) throw new Error('Nie udało się sprawdzić klucza lekcji. Spróbuj ponownie.');
+        existingLesson = result.data;
+        if (existingLesson) {
+          if (!admin && existingLesson.publication_status !== 'draft') throw new Error('Ta lekcja już istnieje i jest zablokowana do edycji. Otwórz ją w Materiałach.');
+          const result = await client.from('exercises').select('*').eq('lesson_id', existingLesson.id).order('position');
+          if (result.error) throw new Error('Nie udało się wczytać dotychczasowych kroków. Spróbuj ponownie.');
+          original = result.data.map(toDraft);
+        }
+      }
+      const merged = mergeNotebookExercises(original, notebook.exercises);
+      if (existingLesson) { setId(existingLesson.id); setStatus(existingLesson.publication_status); setOwner(existingLesson.teacher_id); }
+      setSlug(notebook.slug); setTitle(notebook.title); setExercises(merged); setSelected(0); setImported(true); setDirty(true);
+      setNotice('Wczytano lekcję z pliku. Pominięte kroki zostaną ukryte, a prace uczniów zachowane. Zapisz lekcję, aby zastosować zmiany.');
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Nie udało się wczytać pliku lekcji.'); }
+    finally { setBusy(false); }
+  }
   return {
-    state: { id, title, exercises: exercises as readonly Readonly<ExerciseDraft>[], selected, status,
+    state: { id, slug, title, exercises: exercises as readonly Readonly<ExerciseDraft>[], selected, status,
       admin, base, loading, busy, error, notice, dirty, editable } as const,
     actions: {
       changeTitle, updateExercise: update, selectExercise: (index: number) => setSelected(index), addExercise,
-      moveExercise, toggleHidden, removeExercise, removeLesson, copyToDraft,
+      moveExercise, toggleHidden, removeExercise, removeLesson, copyToDraft, importNotebook,
       saveDraft: () => save('draft'),
       submitForApproval: () => save('pending'),
       approve: () => save('approved'),

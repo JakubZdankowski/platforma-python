@@ -1,5 +1,9 @@
 export function Icon({ kind, size = 20 }: { kind: string; size?: number }) {
   const paths: Record<string, string> = {
+    logout: 'M9 4H4v16h5M14 8l4 4-4 4M8 12h10',
+    close: 'm6 6 12 12M6 18 18 6',
+    previous: 'm14 6-6 6 6 6M8 12h12',
+    next: 'm10 6 6 6-6 6M4 12h12',
     refresh: 'M20 7v5h-5M20 12a8 8 0 1 0-2.34 5.66M20 7v5',
     eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
     file: 'M14 2H5v20h14V7ZM14 2v5h5M8 12h8M8 16h6',

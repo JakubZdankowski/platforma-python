@@ -1,5 +1,10 @@
 # Szablony lekcji Markdown
 
+Nowy format umożliwia **jeden plik `.md` na całą lekcję**, z krokami `##`.
+Zalecany przykład: [notebook-example](../notebook-example/01-pierwsza-lekcja.md),
+instrukcja importu i konwersji: [notebook-lessons.md](../docs/notebook-lessons.md).
+Poniższy format wieloplikowy pozostaje obsługiwany dla zgodności.
+
 Skopiuj katalog `01-nazwa-lekcji` do prywatnego katalogu `course/` w projekcie.
 Zmień nazwę katalogu, tytuły, teksty w nawiasach kwadratowych i kod początkowy.
 Usuń sekcje, których nie potrzebujesz. Nie importuj szablonu bez uzupełnienia.

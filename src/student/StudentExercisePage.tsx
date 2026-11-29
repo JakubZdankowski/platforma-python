@@ -1,4 +1,5 @@
 import { Button } from '../app/ui/Button';
+import { Icon } from '../app/ui/Icon';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useAuth, useProfile } from '../auth/AuthProvider';
@@ -50,14 +51,16 @@ function SavedExercise({ lesson, exercise, index, messages: t, locale }: { lesso
   const [prepared, setPrepared] = useState<PreparedWork>();
   const [switchError, setSwitchError] = useState(false);
   const [switching, setSwitching] = useState(false);
+  const [runtimeBusy, setRuntimeBusy] = useState(false);
   const work = useStudentWork(client, profile.id, exercise, prepared);
-  const backLink = <Link to={home} onClick={(event) => { event.preventDefault(); void work.flush().then((ok) => { if (ok || work.state.status !== 'ready') void navigate(home); }); }}>{t.allLessons}</Link>;
-  const back = <p>{backLink}</p>;
+  const backLink = <Link to={home} className="coding-rail-button" aria-label={t.allLessons} title={t.allLessons} aria-disabled={runtimeBusy || switching} onClick={(event) => { event.preventDefault(); if (runtimeBusy || switching) return; void work.flush().then((ok) => { if (ok || work.state.status !== 'ready') void navigate(home); }); }}><Icon kind="book" /></Link>;
+  const back = <p><Link to={home}>{t.allLessons}</Link></p>;
   if (work.state.status !== 'ready') return <main className="account-page">{back}
     {work.state.status === 'loading' ? <p role="status">{t.loadingData}</p> : <div role="alert"><p>{t.dataUnavailable}</p>
       <Button type="button" variant="secondary" onClick={work.retry}>{t.retry}</Button></div>}
   </main>;
   return <ExercisePage messages={t} locale={locale} exercise={exercise} exercises={lesson.exercises} backLink={backLink}
+    notebook onBusyChange={setRuntimeBusy}
     switching={switching}
     exerciseIndex={index} lessonTitle={lesson.title} code={work.state.code} onChange={work.change}
     completed={work.state.completed} onCompletedChange={work.setCompleted}

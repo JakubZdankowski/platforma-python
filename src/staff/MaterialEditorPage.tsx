@@ -3,7 +3,8 @@ import { Button } from '../app/ui/Button';
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { MarkdownInstructions } from '../markdown/MarkdownInstructions';
-import { downloadLessonInstructions, type LessonInstructionsFormat } from './downloadLessonInstructions';
+import { downloadLessonInstructions, downloadLessonNotebook, type LessonInstructionsFormat } from './downloadLessonInstructions';
+import type { NotebookExercise } from '../lessons/notebookFormat.mjs';
 import { publicationLabels } from './MaterialsPage';
 import { useMaterialEditor } from './useMaterialEditor';
 import './material-authoring.css';
@@ -14,16 +15,19 @@ export function MaterialEditorPage() {
 }
 function MaterialEditor({ lessonId }: { lessonId: string }) {
   const { state, actions } = useMaterialEditor(lessonId);
-  const { id, title, exercises, selected, status, admin, base, loading, busy, error, notice, dirty, editable } = state;
+  const { id, slug, title, exercises, selected, status, admin, base, loading, busy, error, notice, dirty, editable } = state;
   const exercise = exercises[selected];
   const textarea = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState('');
   const [downloading, setDownloading] = useState<LessonInstructionsFormat | null>(null);
   const [downloadError, setDownloadError] = useState(false);
   async function downloadInstructions(format: LessonInstructionsFormat) {
     setDownloading(format);
     setDownloadError(false);
     try {
-      await downloadLessonInstructions(title, exercises, format);
+      if (format === 'md') downloadLessonNotebook({ slug, title, exercises });
+      else await downloadLessonInstructions(title, exercises, format);
     } catch {
       setDownloadError(true);
     } finally {
@@ -51,7 +55,13 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
         <div className="authoring-topbar">
           <label className="field authoring-lesson-title">Tytuł lekcji<input required maxLength={200} readOnly={!editable} value={title} onChange={event => actions.changeTitle(event.target.value)} /></label>
           <div className="authoring-actions" role="group" aria-label="Pobieranie instrukcji lekcji">
-            <Button type="button" disabled={downloading !== null || !exercises.length} onClick={() => void downloadInstructions('md')}>Pobierz instrukcje .md</Button>
+            {editable && <><input ref={fileInput} type="file" accept=".md,text/markdown,text/plain" hidden aria-label="Plik lekcji Markdown" onChange={async event => {
+              const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+              setImportError('');
+              try { await actions.importNotebook(await file.text()); }
+              catch { setImportError('Nie udało się odczytać pliku. Spróbuj ponownie.'); }
+            }} /><Button type="button" onClick={() => fileInput.current?.click()}>Importuj lekcję .md</Button></>}
+            <Button type="button" disabled={downloading !== null || !exercises.length} onClick={() => void downloadInstructions('md')}>Pobierz lekcję .md</Button>
             <Button type="button" disabled={downloading !== null || !exercises.length} onClick={() => void downloadInstructions('html')}>
               {downloading === 'html' ? 'Przygotowywanie HTML…' : 'Pobierz instrukcje .html'}
             </Button>
@@ -63,6 +73,7 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
           </div>
         </div>
         {downloadError && <Notice tone="error">Nie udało się pobrać instrukcji. Spróbuj ponownie.</Notice>}
+        {importError && <Notice tone="error">{importError}</Notice>}
         <div className="authoring-studio">
           <aside className="authoring-outline" aria-label="Ćwiczenia lekcji">
             <h2 className="authoring-section-label">ĆWICZENIA <span>{String(exercises.length).padStart(2, '0')}</span></h2>
@@ -81,11 +92,11 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
             </div>
             <div className="authoring-details">
               <label className="field">Tytuł ćwiczenia<input maxLength={200} readOnly={!editable} value={exercise.title} onChange={event => actions.updateExercise({ title: event.target.value })} /></label>
-              <label className="field">Środowisko<select disabled={!editable} value={exercise.runtime} onChange={event => actions.updateExercise({ runtime: event.target.value })}><option value="python-console">Python — konsola</option><option value="python-turtle">Python — żółw</option></select></label>
+              <label className="field">Środowisko<select disabled={!editable} value={exercise.runtime} onChange={event => actions.updateExercise({ runtime: event.target.value as NotebookExercise['runtime'] })}><option value="python-console">Python — konsola</option><option value="python-turtle">Python — żółw</option></select></label>
             </div>
             <div className="authoring-split">
               <section className="authoring-write" aria-label="Redagowanie instrukcji"><h2 className="authoring-section-label">INSTRUKCJA <span>Markdown</span></h2>
-                {editable && <div className="authoring-format" role="group" aria-label="Formatowanie Markdown"><Button size="compact" onClick={() => insert('## ')} aria-label="Nagłówek" title="Nagłówek">H₂</Button><Button size="compact" onClick={() => insert('**', '**')} aria-label="Pogrubienie" title="Pogrubienie"><b>B</b></Button><Button size="compact" onClick={() => insert('- ')}>Lista</Button><Button size="compact" onClick={() => insert('```python\n', '\n```')}>Kod</Button><Button size="compact" onClick={() => insert('> ')}>Wskazówka</Button></div>}
+                {editable && <div className="authoring-format" role="group" aria-label="Formatowanie Markdown"><Button size="compact" onClick={() => insert('### ')} aria-label="Nagłówek" title="Nagłówek">H₃</Button><Button size="compact" onClick={() => insert('**', '**')} aria-label="Pogrubienie" title="Pogrubienie"><b>B</b></Button><Button size="compact" onClick={() => insert('- ')}>Lista</Button><Button size="compact" onClick={() => insert('```python\n', '\n```')}>Kod</Button><Button size="compact" onClick={() => insert('> ')}>Wskazówka</Button></div>}
                 <label className="field"><span className="sr-only">Instrukcja Markdown</span><textarea ref={textarea} readOnly={!editable} rows={18} value={exercise.markdown} onChange={event => actions.updateExercise({ markdown: event.target.value })} /></label>
               </section>
               <section className="authoring-preview" aria-label="Podgląd instrukcji"><h2 className="authoring-section-label">OKIEM UCZNIA <span>Podgląd na żywo</span></h2><MarkdownInstructions markdown={exercise.markdown} /></section>
