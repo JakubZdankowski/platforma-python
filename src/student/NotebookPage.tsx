@@ -48,6 +48,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
   const stageHeading = useRef<HTMLHeadingElement>(null);
   const instruction = instructions[exerciseIndex]!;
   const stage = instruction.stages[stageIndex];
+  const lastStepInLesson = exerciseIndex === exercises.length - 1 && (!stage || stageIndex === instruction.stages.length - 1);
   const position = `${exercise.id}/${stage?.slug ?? ''}`;
   const previous = useRef(position);
   useEffect(() => {
@@ -145,7 +146,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
           <Button variant="primary" className="notebook-continue" disabled={readOnly || busy} onClick={event => {
             lastTrigger.current = event.currentTarget;
             void onContinue().then(result => { if (result === 'end') { setFinished(true); setActivePanel(onSelectLesson ? 'lessons' : 'contents'); } });
-          }}>{t.continueExercise}</Button>
+          }}>{lastStepInLesson ? t.nextLesson : t.continueExercise}</Button>
         </footer>
       </div>
     </div>

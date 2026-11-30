@@ -29,7 +29,8 @@ test('Continue saves completion; lesson panels preserve work, select the first v
     await expect(page.locator('.notebook-navigation')).toHaveCount(0);
     const instruction = await page.locator('.notebook-instructions').evaluate(element => { const css = getComputedStyle(element); return { background: css.backgroundColor, border: css.borderTopWidth, radius: css.borderRadius }; });
     expect(instruction).toEqual({ background: 'rgb(255, 255, 255)', border: '0px', radius: '0px' });
-    const next = page.getByRole('button', { name: 'Przejdź dalej', exact: true });
+    const next = page.locator('.notebook-continue');
+    await expect(next).toHaveText('Następna lekcja');
     const button = (await next.boundingBox())!;
     expect(button.x + button.width).toBeGreaterThan(1300); expect(button.height).toBeGreaterThanOrEqual(40);
     await editor.fill('print("Zapis między lekcjami")');
@@ -46,12 +47,14 @@ test('Continue saves completion; lesson panels preserve work, select the first v
     await panel.getByRole('button', { name: /Druga lekcja/ }).click();
     await expect(page).toHaveURL(new RegExp(`${secondFirst.id}$`));
     await expect(editor).toHaveText('print("druga-1")'); await expect(page.locator('.site-header')).toHaveCount(0);
+    await expect(next).toHaveText('Przejdź dalej');
     expect((await f.admin.from('student_work').select('code,status').eq('exercise_id', first.id).single()).data).toEqual({ code: 'print("Zapis między lekcjami")', status: 'in_progress' });
     await page.getByRole('button', { name: 'Wszystkie lekcje', exact: true }).click(); await panel.getByRole('button', { name: /Lekcja sesji/ }).click();
     await expect(editor).toHaveText('print("Zapis między lekcjami")');
     await next.click(); await expect(page).toHaveURL(new RegExp(`${secondFirst.id}$`));
     expect((await f.admin.from('student_work').select('status').eq('exercise_id', first.id).single()).data?.status).toBe('completed');
     await next.click(); await expect(page).toHaveURL(new RegExp(`${secondLast.id}$`));
+    await expect(next).toHaveText('Następna lekcja');
     await page.getByRole('button', { name: 'Wszystkie lekcje', exact: true }).click(); await panel.getByRole('button', { name: /Druga lekcja/ }).click();
     await expect(page).toHaveURL(new RegExp(`${secondFirst.id}$`)); // selecting the current lesson also opens its first exercise
     await next.click(); await next.click(); await expect(page).toHaveURL(new RegExp(`${thirdExercise.data!.id}$`));

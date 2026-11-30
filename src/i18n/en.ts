@@ -8,6 +8,7 @@ export const en = {
   completed: 'Completed',
   projectCompleted: 'Whole project completed',
   continueExercise: 'Continue',
+  nextLesson: 'Next lesson',
   chooseNextLesson: 'Exercise saved as completed. Choose a lesson.',
   markProjectCompleted: 'Mark the whole project as completed',
   previousStage: 'Previous stage',

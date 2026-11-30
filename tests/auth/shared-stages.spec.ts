@@ -43,6 +43,7 @@ test('existing work survives adaptation; stages share autosave, editor, output, 
     await page.unroute('**/rest/v1/student_work?*');
     await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
     await expect(page.locator('#instruction-stage-title')).toHaveText('Drugi etap');
+    await expect(page.getByRole('button', { name: 'Następna lekcja', exact: true })).toBeVisible();
     expect(await mountedEditor!.evaluate(element => element === document.querySelector('.cm-content'))).toBe(true);
     await expect(page).toHaveURL(new RegExp(`${first.id}$`));
     await expect(page.getByTestId('stdout')).toHaveText('Moja wcześniejsza praca\n');
@@ -96,8 +97,8 @@ test('Turtle drawing survives stage changes and the boundary selects the adjacen
     const coding = (await page.locator('.editor-panel').boundingBox())!;
     expect(drawing.x).toBeGreaterThan(coding.x + coding.width);
     await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
-    expect((await f.admin.from('student_work').select('status').eq('exercise_id', first.id).single()).data?.status).toBe('completed');
     await expect(page).toHaveURL(new RegExp(`${second.data!.id}$`));
+    expect((await f.admin.from('student_work').select('status').eq('exercise_id', first.id).single()).data?.status).toBe('completed');
     await expect(editor).toHaveText('print("osobny")'); await expect(page.getByTestId('stdout')).toHaveCount(0);
     await chooseStage(page, 'Drugi etap');
     await expect(page.locator('#instruction-stage-title')).toHaveText('Drugi etap');

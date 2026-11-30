@@ -45,8 +45,9 @@ do `student_work`; ponowne otwarcie ćwiczenia zaczyna od pierwszego etapu.
 
 ## Nawigacja ucznia
 
-„Przejdź dalej” w prawym dolnym rogu zastępuje checkbox i strzałki. W projekcie
-przechodzi do następnego etapu ze wspólnym programem; ostatni etap zapisuje ukończenie
+„Przejdź dalej” w prawym dolnym rogu zastępuje checkbox i strzałki. Na ostatnim kroku
+ostatniego ćwiczenia lekcji etykieta zmienia się na „Następna lekcja”. W projekcie
+przycisk przechodzi do następnego etapu ze wspólnym programem; ostatni etap zapisuje ukończenie
 całego ćwiczenia i otwiera kolejne ćwiczenie. Zwykłe ćwiczenie jest oznaczane jako
 ukończone przy naciśnięciu przycisku. Na końcu lekcji otwiera się pierwsze widoczne
 ćwiczenie następnej dostępnej lekcji. Na końcu listy zapisuje się ukończenie bieżącego
