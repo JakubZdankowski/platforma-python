@@ -10,6 +10,7 @@
   "scripts": {
     "runtime:prepare": "node scripts/prepare-pyodide.mjs",
     "dev": "pnpm runtime:prepare && vite --host 127.0.0.1",
+    "demo:steps": "pnpm runtime:prepare && node scripts/demo-shared-steps.mjs",
     "typecheck": "tsc --noEmit",
     "build": "pnpm runtime:prepare && pnpm typecheck && vite build && node scripts/prepare-pages.mjs",
     "preview": "vite preview --host 127.0.0.1",
