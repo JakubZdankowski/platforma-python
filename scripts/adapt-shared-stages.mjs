@@ -47,12 +47,14 @@ export function adaptSnapshot(snapshot) {
       return exercise;
     });
     const notebook = { slug: lesson.slug, title: lesson.title, exercises: converted.map(exercise => ({ slug: exercise.slug, title: exercise.title,
-      markdown: exercise.instructionsMarkdown, code: exercise.starterCode, runtime: exercise.runtimeType, hidden: exercise.hidden })) };
+      markdown: exercise.instructionsMarkdown, code: exercise.starterCode, runtime: exercise.runtimeType, hidden: exercise.hidden,
+      ...(exercise.kind !== undefined ? { kind: exercise.kind } : {}) })) };
     const markdown = serializeNotebook(notebook);
     const restored = parseNotebook(markdown);
     if (restored.exercises.length !== lesson.exercises.length || restored.exercises.some((exercise, index) =>
       exercise.slug !== lesson.exercises[index].slug || exercise.code !== lesson.exercises[index].starterCode
-      || exercise.runtime !== lesson.exercises[index].runtimeType || exercise.hidden !== lesson.exercises[index].hidden)) throw new Error('Conversion changed exercise identity or starter settings');
+      || exercise.runtime !== lesson.exercises[index].runtimeType || exercise.hidden !== lesson.exercises[index].hidden
+      || (exercise.kind ?? 'exercise') !== (lesson.exercises[index].kind ?? 'exercise'))) throw new Error('Conversion changed exercise identity or starter settings');
     return { ...lesson, exercises: converted, markdown };
   });
   return { lessons, report };

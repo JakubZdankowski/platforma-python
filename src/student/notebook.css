@@ -13,6 +13,8 @@
 .coding-document-tab h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-control); font-weight: 600; letter-spacing: normal; line-height: 1.5; scroll-margin-top: var(--space-2); }
 .coding-lesson-title { margin-left: auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--font-meta); }
 .notebook-instructions { flex-shrink: 0; margin: var(--space-3); padding: var(--space-3); background: var(--surface); border: 0; border-radius: 0; }
+.notebook-reading .notebook-instructions { flex: 1; }
+.notebook-item-kind { display: block; color: var(--text-muted); font-size: var(--font-meta); font-weight: 400; }
 .notebook-instructions .markdown { max-width: 95ch; font-size: var(--font-control); line-height: 1.55; }
 .notebook-instructions .markdown :is(h1, h2, h3, h4, h5, h6) { margin-block: var(--space-3) var(--space-2); line-height: 1.4; font-size: var(--font-body); }
 .notebook-instructions .markdown > :first-child { margin-top: 0; }

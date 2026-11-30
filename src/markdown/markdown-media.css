@@ -1,0 +1,2 @@
+.markdown :is(img, video) { display: block; max-width: 100%; height: auto; margin-block: var(--space-3); }
+.markdown video { width: min(100%, 720px); background: var(--surface-editor); }

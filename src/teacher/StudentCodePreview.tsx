@@ -9,12 +9,13 @@ import { TurtlePanel } from '../turtle/TurtlePanel';
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor').then(module => ({ default: module.CodeEditor })));
 
-export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, exerciseTitle, instructionsMarkdown }: {
+export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, exerciseTitle, instructionsMarkdown, explanation = false }: {
   code: string; turtleEnabled: boolean; messages: Messages; locale: Locale;
-  exerciseTitle?: string; instructionsMarkdown?: string;
+  exerciseTitle?: string; instructionsMarkdown?: string; explanation?: boolean;
 }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const runner = usePythonRunner();
+  if (explanation) return <section className="live-preview-instructions"><h2>{exerciseTitle}</h2><MarkdownInstructions markdown={instructionsMarkdown ?? ''} /></section>;
   const run = () => { if (!runner.isBusy) void runner.run(code, t.inputUnavailable, turtleEnabled, t.inputInitializationFailed); };
   return <div className="live-code-preview">
     {instructionsMarkdown !== undefined && <div className="live-preview-instructions">

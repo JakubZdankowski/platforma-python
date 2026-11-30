@@ -79,7 +79,7 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
   const busy = runner.isBusy || preparing || switching || selecting;
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   const run = useCallback(() => {
-    if (readOnly || switching || selectingRef.current || preparingRef.current || runner.isBusy) return;
+    if (exercise.kind === 'explanation' || readOnly || switching || selectingRef.current || preparingRef.current || runner.isBusy) return;
     preparingRef.current = true;
     setPreparing(true);
     void (async () => {
@@ -89,7 +89,7 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
         if (result) onRunResult?.(result);
       } finally { preparingRef.current = false; setPreparing(false); }
     })();
-  }, [readOnly, switching, runner.run, runner.isBusy, code, t.inputUnavailable, t.inputInitializationFailed, turtleEnabled, beforeRun, onRunResult]);
+  }, [exercise.kind, readOnly, switching, runner.run, runner.isBusy, code, t.inputUnavailable, t.inputInitializationFailed, turtleEnabled, beforeRun, onRunResult]);
   const navigateSafely = useCallback(async (action: () => void | boolean | Promise<void | boolean>, complete = false) => {
     if (preparingRef.current || selectingRef.current || runner.isBusy || switching || complete && readOnly) return false;
     selectingRef.current = true;

@@ -1,5 +1,7 @@
 # Etapy instrukcji ze wspólnym programem
 
+Elementy bez edytora i dodawanie multimediów opisuje [Wyjaśnienia i multimedia](lesson-explanations.md).
+
 Zaakceptowany wariant 2: ćwiczenie zachowuje swój UUID i jeden rekord pracy ucznia.
 Etapy zmieniają wyłącznie fragment instrukcji. Kod, historia edycji, konsola, rysunek
 i ukończenie są wspólne dla całego ćwiczenia. Zmiana ćwiczenia otwiera jego osobny program.
@@ -132,8 +134,8 @@ Testy bazy mogą wskazać osobny stos przez `SUPABASE_TEST_WORKDIR`. Test prywat
 odmowę ponownego zastosowania nieaktualnej aktualizacji i wycofanie na kopii
 z oryginalnymi UUID, z porównaniem wszystkich pól `student_work`.
 
-Weryfikacja tej gałęzi: build i sprawdzenie typów, 125 testów jednostkowych,
-6 testów parsera/konwersji, 15 wybranych testów bazy oraz 10 testów przeglądarkowych
+Weryfikacja tej gałęzi: build i sprawdzenie typów, 127 testów jednostkowych,
+7 testów parsera/konwersji, 17 wybranych testów bazy oraz 11 testów przeglądarkowych
 przeszły. Zakres obejmuje format, eksport/import, stare i nowe zapisy, uprawnienia,
 podgląd nauczyciela, ukończenie, historię edycji, awarię zapisu, `input()`, Turtle,
 telefon, ukrywanie i zgodność szkiców. Po zmianie UI ponownie przeszło 7 testów

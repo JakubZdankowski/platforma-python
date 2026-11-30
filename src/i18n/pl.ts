@@ -11,6 +11,7 @@ export const pl: Messages = {
   projectCompleted: 'Cały projekt ukończony',
   continueExercise: 'Przejdź dalej',
   nextLesson: 'Następna lekcja',
+  explanation: 'Wyjaśnienie',
   chooseNextLesson: 'Zapisano ukończenie ćwiczenia. Wybierz lekcję.',
   markProjectCompleted: 'Oznacz cały projekt jako ukończony',
   previousStage: 'Poprzedni etap',

@@ -10,6 +10,15 @@ const notebook: LessonNotebook = {
 };
 
 describe('lesson notebook format', () => {
+  it('round trips explanation items without a starter, preserving kind, media and legacy starter data', () => {
+    const explanation = { slug: 'explanation', title: 'Wyjaśnienie', kind: 'explanation' as const, markdown: 'Opis.\n\n![Grafika](/lesson-media/assignment.svg)\n\n<video controls src="https://example.test/demo.webm"></video>', code: '', runtime: 'python-console' as const, hidden: false };
+    const source = serializeNotebook({ ...notebook, exercises: [explanation, notebook.exercises[0]!] });
+    expect(parseNotebook(source).exercises[0]).toEqual(explanation);
+    expect((source.match(/python starter/g) ?? [])).toHaveLength(1);
+    const preserved = { ...explanation, code: '# wcześniejszy starter\n' };
+    expect(parseNotebook(serializeNotebook({ ...notebook, exercises: [preserved] })).exercises[0]).toEqual(preserved);
+    expect(() => parseNotebook(source.replace('"kind":"explanation"', '"kind":"unknown"'))).toThrow(/typ elementu/);
+  });
   it('round trips keys, Unicode, starter code, runtimes and hidden steps; normalizes old headings once', () => {
     const source = serializeNotebook(notebook);
     const parsed = parseNotebook(source.replaceAll('\n', '\r\n'));

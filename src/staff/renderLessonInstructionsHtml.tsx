@@ -6,7 +6,7 @@ const styles = `
   h1, h2, h3 { line-height: 1.25; }
   section + section { border-top: 1px solid #d7e3f2; margin-top: 2rem; }
   pre { overflow: auto; padding: 0.75rem; background: #f3f7fc; }
-  img { max-width: 100%; height: auto; }
+  img, video { max-width: 100%; height: auto; }
   table { border-collapse: collapse; display: block; overflow: auto; }
   th, td { border: 1px solid #d7e3f2; padding: 0.25rem 0.5rem; }
   summary { cursor: pointer; }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-label="Przypisanie wartości 7 do zmiennej x">
+  <rect width="720" height="220" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" fill="#18314c">
+    <text x="30" y="35" font-size="20" font-weight="600">Zmienna przechowuje wartość</text>
+    <rect x="30" y="75" width="220" height="100" fill="#f4f8fe"/>
+    <text x="75" y="138" font-family="monospace" font-size="32">x = 7</text>
+    <path d="M290 125H425m-12-12 12 12-12 12" fill="none" stroke="#1756aa" stroke-width="3"/>
+    <rect x="470" y="75" width="200" height="100" fill="#e8f1fd"/>
+    <text x="490" y="100" font-size="16">x</text>
+    <text x="560" y="145" font-family="monospace" font-size="36">7</text>
+  </g>
+</svg>

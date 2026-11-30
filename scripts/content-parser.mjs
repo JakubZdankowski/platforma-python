@@ -20,7 +20,8 @@ function parseDocument(source, filename) {
 
 export function parseExercise(source, filename) {
   const { metadata, body } = parseDocument(source, filename);
-  const runtime = metadata.runtime;
+  if (metadata.kind !== undefined && !['exercise', 'explanation'].includes(metadata.kind)) throw new Error(`${filename}: invalid item kind`);
+  const runtime = metadata.runtime ?? (metadata.kind === 'explanation' ? 'python-console' : undefined);
   if (!['python-console', 'python-turtle'].includes(runtime)) throw new Error(`${filename}: invalid runtime`);
   let starter;
   const instructions = [];
@@ -42,8 +43,9 @@ export function parseExercise(source, filename) {
     }
     i = end;
   }
-  if (starter === undefined) throw new Error(`${filename}: python starter block required`);
-  return { title: metadata.title, instructions_markdown: instructions.join('\n').trim(), starter_code: starter, runtime_type: runtime };
+  if (starter === undefined && metadata.kind !== 'explanation') throw new Error(`${filename}: python starter block required`);
+  return { title: metadata.title, instructions_markdown: instructions.join('\n').trim(), starter_code: starter ?? '', runtime_type: runtime,
+    ...(metadata.kind !== undefined ? { kind: metadata.kind } : {}) };
 }
 
 export async function readCourse(directory) {
@@ -77,5 +79,6 @@ function readNotebook(source, filename, position) {
   const lesson = parseNotebook(source, filename);
   return { slug: lesson.slug, title: lesson.title, position, notebook: true,
     exercises: lesson.exercises.map((exercise, position) => ({ slug: exercise.slug, title: exercise.title, position,
-      instructions_markdown: exercise.markdown, starter_code: exercise.code, runtime_type: exercise.runtime, is_hidden: exercise.hidden })) };
+      instructions_markdown: exercise.markdown, starter_code: exercise.code, runtime_type: exercise.runtime, is_hidden: exercise.hidden,
+      ...(exercise.kind !== undefined ? { kind: exercise.kind } : {}) })) };
 }

@@ -9,9 +9,10 @@ import { parseInstructionStages } from '../lessons/instructionStages.mjs';
 type PublicationStatus = 'draft' | 'pending' | 'approved';
 const newKey = (prefix: string) => `${prefix}-${crypto.randomUUID().replaceAll('-', '')}`;
 const emptyExercise = (): ExerciseDraft => ({ slug: newKey('exercise'), title: 'Nowe ćwiczenie', markdown: '### Zadanie\n\nNapisz program, który wypisze Twoje imię.\n\n> Wskazówka: użyj `print()`.', code: 'print("Cześć!")', runtime: 'python-console', hidden: false });
-const toDraft = (x: { id: string; slug: string; title: string; instructions_markdown: string; starter_code: string; runtime_type: string; is_hidden: boolean }): ExerciseDraft => ({
+const toDraft = (x: { id: string; kind: string; slug: string; title: string; instructions_markdown: string; starter_code: string; runtime_type: string; is_hidden: boolean }): ExerciseDraft => ({
   id: x.id, slug: x.slug, title: x.title, markdown: x.instructions_markdown, code: x.starter_code,
   runtime: x.runtime_type as ExerciseDraft['runtime'], hidden: x.is_hidden,
+  kind: x.kind as ExerciseDraft['kind'],
 });
 
 /** Coordinates one mounted lesson draft; the database remains authoritative for permissions and saves. */
@@ -104,7 +105,7 @@ export function useMaterialEditor(lessonId: string) {
     catch (error) { setNotice(error instanceof Error ? error.message : 'Sprawdź format etapów.'); return; }
     setBusy(true); setNotice('');
     try {
-      const payload = exercises.map(x => ({ id: x.id ?? null, slug: x.slug, title: x.title.trim(), markdown: x.markdown, code: x.code, runtime: x.runtime, hidden: x.hidden })) as Json;
+      const payload = exercises.map(x => ({ id: x.id ?? null, slug: x.slug, title: x.title.trim(), markdown: x.markdown, code: x.code, runtime: x.runtime, hidden: x.hidden, kind: x.kind ?? 'exercise' })) as Json;
       const r = imported || !id
         ? await client.rpc('save_notebook', { p_teacher_id: owner, p_slug: slug, p_title: title.trim(), p_exercises: payload, p_status: nextStatus })
         : await client.rpc('save_material', { p_lesson_id: id, p_title: title.trim(), p_exercises: payload, p_status: nextStatus });
@@ -120,6 +121,10 @@ export function useMaterialEditor(lessonId: string) {
     setExercises(prev => [...prev, emptyExercise()]);
     setSelected(exercises.length);
     setDirty(true);
+  }
+  function addExplanation() {
+    setExercises(prev => [...prev, { ...emptyExercise(), kind: 'explanation', title: 'Nowe wyjaśnienie', code: '', markdown: '### Wyjaśnienie\n\nOpisz nowe zagadnienie. Możesz dodać grafikę, GIF lub film.' }]);
+    setSelected(exercises.length); setDirty(true);
   }
   function copyToDraft() {
     setId(null); setStatus('draft'); setOwner(profile.id);
@@ -157,7 +162,7 @@ export function useMaterialEditor(lessonId: string) {
     state: { id, slug, title, exercises: exercises as readonly Readonly<ExerciseDraft>[], selected, status,
       admin, base, loading, busy, error, notice, dirty, editable } as const,
     actions: {
-      changeTitle, updateExercise: update, selectExercise: (index: number) => setSelected(index), addExercise,
+      changeTitle, updateExercise: update, selectExercise: (index: number) => setSelected(index), addExercise, addExplanation,
       moveExercise, toggleHidden, removeExercise, removeLesson, copyToDraft, importNotebook,
       saveDraft: () => save('draft'),
       submitForApproval: () => save('pending'),

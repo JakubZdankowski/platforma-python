@@ -1,7 +1,10 @@
 export type RuntimeType = 'python-console' | 'python-turtle';
+export type LessonItemKind = 'exercise' | 'explanation';
 
 export interface Exercise {
   id: string;
+  /** Omitted by legacy materials; those remain coding exercises. */
+  kind?: LessonItemKind;
   title: string;
   instructionsMarkdown: string;
   starterCode: string;

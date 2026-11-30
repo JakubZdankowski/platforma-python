@@ -17,7 +17,7 @@ try {
     if (notebook) {
       const result = await client.rpc('save_notebook', { p_teacher_id: teacherId, p_slug: lesson.slug, p_title: lesson.title,
         p_status: 'approved', p_exercises: exercises.map(e => ({ slug: e.slug, title: e.title, markdown: e.instructions_markdown,
-          code: e.starter_code, runtime: e.runtime_type, hidden: e.is_hidden })) });
+          code: e.starter_code, runtime: e.runtime_type, hidden: e.is_hidden, kind: e.kind })) });
       if (result.error) throw result.error;
       console.log(`Synced ${lesson.slug}: ${exercises.length} steps`);
       continue;

@@ -1,4 +1,5 @@
 export interface NotebookExercise {
+  kind?: 'exercise' | 'explanation';
   slug: string;
   title: string;
   markdown: string;

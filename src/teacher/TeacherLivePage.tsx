@@ -95,8 +95,10 @@ function ClassLive({ classId, initialStudentId, messages: t, locale }: { classId
           <span>{t.lastRun}: {runLabel(selectedWork, t)}{selectedWork.last_run_at && <> · <time dateTime={selectedWork.last_run_at}>{formatTime(selectedWork.last_run_at)}</time></>}</span>
         </div>
         {selectedWork.last_error_summary && <p className="form-error">{selectedWork.last_error_summary}</p>}
-        </> : <p className="account-muted live-exercise-notice">Uczeń nie rozpoczął tego ćwiczenia. Poniżej kod początkowy.</p>}
+        </> : <p className="account-muted live-exercise-notice">{exercises.find(e => e.id === selectedExercise?.id)?.kind === 'explanation'
+          ? 'Uczeń nie rozpoczął jeszcze tego wyjaśnienia.' : 'Uczeń nie rozpoczął tego ćwiczenia. Poniżej kod początkowy.'}</p>}
         <StudentCodePreview key={`${selected.id}-${selectedWork?.exercise_id ?? selectedExercise?.id}`}
+          explanation={exercises.find(e => e.id === (selectedWork?.exercise_id ?? selectedExercise?.id))?.kind === 'explanation'}
           exerciseTitle={selectedExercise?.title} instructionsMarkdown={selectedExercise?.instructions_markdown}
           code={selectedWork?.code ?? selectedExercise?.starter_code ?? ''}
           turtleEnabled={exercises.find(e => e.id === (selectedWork?.exercise_id ?? selectedExercise?.id))?.runtimeType === 'python-turtle'} messages={t} locale={locale} />

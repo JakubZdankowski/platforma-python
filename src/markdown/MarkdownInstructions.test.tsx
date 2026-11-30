@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { MarkdownInstructions } from './MarkdownInstructions';
 
 describe('MarkdownInstructions', () => {
+  it('renders images and native videos with controls while removing executable attributes and protocols', () => {
+    const html = renderToStaticMarkup(<MarkdownInstructions markdown={'![Diagram](https://example.test/diagram.gif)\n\n<video src="https://example.test/animation.webm" controls autoplay onplay="alert(1)" poster="javascript:alert(1)"><source src="javascript:alert(1)" type="video/webm"></video>'} />);
+    expect(html).toContain('alt="Diagram"');
+    expect(html).toContain('src="https://example.test/animation.webm"');
+    expect(html).toContain('controls=""');
+    expect(html).not.toMatch(/autoPlay|autoplay|onplay|javascript:|alert\(1\)/);
+  });
   it('collapses hints while leaving the next section and code examples outside', () => {
     const html = renderToStaticMarkup(<MarkdownInstructions markdown={'## Zadanie\n\nZrób zadanie.\n\n### Podpowiedź\n\nUżyj **pętli**.\n\n#### Dodatkowa wskazówka\n\n`range(4)`\n\n### Sprawdź wynik\n\nCztery boki.\n\n```python\n# Podpowiedź\nprint("przykład")\n```\n\n### Podpowiedź 2\n\nDruga wskazówka.'} />);
     expect(html).toContain('<details><summary>Podpowiedź</summary>');

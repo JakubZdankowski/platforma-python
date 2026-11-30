@@ -93,7 +93,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       <Button unstyled type="button" aria-current={index === exerciseIndex && !instructions[index]?.stages.length ? 'step' : undefined} disabled={busy}
         className={index === exerciseIndex ? 'is-selected' : undefined}
         onClick={() => { if (index === exerciseIndex && stageIndex === 0) close(); else onSelect(index); }}>
-        <span className="notebook-step-index">{index + 1}</span><span>{item.title}</span>
+        <span className="notebook-step-index">{index + 1}</span><span>{item.title}{item.kind === 'explanation' && <small className="notebook-item-kind">{t.explanation}</small>}</span>
       </Button>
       {instructions[index]!.stages.length > 0 && <ol className="notebook-stage-list">{instructions[index]!.stages.map((part, partIndex) => <li key={part.slug}>
         <Button unstyled type="button" disabled={busy} aria-current={index === exerciseIndex && partIndex === stageIndex ? 'step' : undefined}
@@ -103,7 +103,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       </li>)}</ol>}
     </li>)}</ol></>}
   </>;
-  return <main className={`page notebook-page${drawing ? ' notebook-with-turtle' : ''}${open && !mobile ? ' notebook-contents-open' : ''}`}>
+  return <main className={`page notebook-page${exercise.kind === 'explanation' ? ' notebook-reading' : ''}${drawing ? ' notebook-with-turtle' : ''}${open && !mobile ? ' notebook-contents-open' : ''}`}>
     <nav className="coding-activity-bar" aria-label={t.lessonPanels}>
       <div className="coding-activity-top">
         <Button unstyled type="button" className="coding-rail-button" aria-label={t.contents} title={t.contents} aria-expanded={activePanel === 'contents'}
@@ -124,7 +124,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       </dialog>}
       <div className="notebook-step">
         <div className="coding-document-tab">
-          <Icon kind="file" size={15} />
+          <Icon kind={exercise.kind === 'explanation' ? 'book' : 'file'} size={15} />
           <h1 id="step-title" ref={heading} tabIndex={-1} title={exercise.title}>{exercise.title}</h1>
           {lessonTitle && <span className="coding-lesson-title" title={lessonTitle}>{lessonTitle}</span>}
         </div>
@@ -134,11 +134,11 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
           {instruction.overview && <details className="notebook-project-overview"><summary>{t.projectIntroduction}</summary><MarkdownInstructions markdown={instruction.overview} /></details>}
           <MarkdownInstructions key={`${exercise.id}/${stage?.slug ?? ''}`} markdown={stage?.markdown ?? exercise.instructionsMarkdown} />
         </section>
-        <div className={`notebook-workspace${drawing ? ' has-drawing' : ''}`}>
+        {exercise.kind !== 'explanation' && <div className={`notebook-workspace${drawing ? ' has-drawing' : ''}`}>
           {editor}
           {drawing && <div className="notebook-drawing">{drawing}</div>}
           <div className="notebook-output">{output}</div>
-        </div>
+        </div>}
         <footer className="notebook-statusbar">
           <span className="notebook-step-count" aria-live="polite">{stage ? t.stageCount(stageIndex + 1, instruction.stages.length) : t.stepCount(exerciseIndex + 1, exercises.length)}</span>
           {finished && <span className="notebook-finished" role="status">{t.chooseNextLesson}</span>}

@@ -7,6 +7,12 @@ import { join } from 'node:path';
 import { serializeNotebook } from '../src/lessons/notebookFormat.mjs';
 
 const document = (body) => `---\ntitle: "Zażółć gęślą jaźń"\nruntime: python-console\n---\n${body}`;
+test('legacy explanation files accept media without a starter and validate their kind', () => {
+  const source = '---\ntitle: Wyjaśnienie\nkind: explanation\n---\nOpis.\n\n![Grafika](https://example.test/image.gif)';
+  const parsed = parseExercise(source, 'exercise-01.md');
+  assert.equal(parsed.kind, 'explanation'); assert.equal(parsed.starter_code, ''); assert.equal(parsed.runtime_type, 'python-console');
+  assert.throws(() => parseExercise(source.replace('kind: explanation', 'kind: bad-kind'), 'exercise-01.md'), /kind/);
+});
 test('extracts starter and removes solutions without damaging ordinary fenced code', () => {
   const parsed = parseExercise(document('## Zadanie\n```python\nprint("example")\n```\n```python starter\nprint("start")\n```\n```python solution\nSECRET_SOLUTION\n```'), 'exercise-01.md');
   assert.equal(parsed.starter_code, 'print("start")\n');

@@ -40,7 +40,7 @@ function applyEdits(source, edits) {
   return source;
 }
 
-function exerciseBody(source, filename) {
+function exerciseBody(source, filename, explanation = false) {
   const tree = fromMarkdown(source);
   const edits = [];
   let code;
@@ -57,11 +57,11 @@ function exerciseBody(source, filename) {
     }
     edits.push({ start, end, value: '' });
   });
-  if (code === undefined) fail(filename, 'każdy krok wymaga bloku python starter (może być pusty).');
+  if (code === undefined && !explanation) fail(filename, 'ćwiczenie wymaga bloku python starter (może być pusty).');
   const markdown = trimBlankLines(applyEdits(source, edits));
   if (!markdown.trim()) fail(filename, 'uzupełnij treść polecenia.');
   parseInstructionStages(markdown, filename);
-  return { markdown, code };
+  return { markdown, code: code ?? '' };
 }
 
 export function parseNotebook(source, filename = 'lesson.md') {
@@ -83,11 +83,14 @@ export function parseNotebook(source, filename = 'lesson.md') {
     let settings;
     try { settings = JSON.parse(marker[1]); } catch { fail(filename, `krok ${index + 1}: nieprawidłowe metadane kroku.`); }
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) fail(filename, 'nieprawidłowe metadane kroku.');
+    if (settings.kind !== undefined && !['exercise', 'explanation'].includes(settings.kind)) fail(filename, 'nieprawidłowy typ elementu.');
+    if (settings.kind === 'explanation' && settings.runtime === undefined) settings.runtime = 'python-console';
     checkSlug(settings.slug, filename);
     if (keys.has(settings.slug)) fail(filename, `powtórzony klucz kroku: ${settings.slug}.`);
     keys.add(settings.slug);
     if (!runtimes.has(settings.runtime) || typeof settings.hidden !== 'boolean') fail(filename, 'krok wymaga runtime oraz hidden: true/false.');
-    return { slug: settings.slug, title, runtime: settings.runtime, hidden: settings.hidden, ...exerciseBody(section.slice(marker[0].length), filename) };
+    return { slug: settings.slug, title, runtime: settings.runtime, hidden: settings.hidden,
+      ...(settings.kind !== undefined ? { kind: settings.kind } : {}), ...exerciseBody(section.slice(marker[0].length), filename, settings.kind === 'explanation') };
   });
   return { slug: metadata.slug, title: metadata.title, exercises };
 }
@@ -117,16 +120,18 @@ export function serializeNotebook(lesson) {
   checkTitle(lesson.title, 'lesson.md');
   const keys = new Set();
   const sections = lesson.exercises.map(exercise => {
+    if (exercise.kind !== undefined && !['exercise', 'explanation'].includes(exercise.kind)) fail('lesson.md', 'nieprawidłowy typ elementu.');
     parseInstructionStages(exercise.markdown, 'lesson.md');
     checkSlug(exercise.slug, 'lesson.md');
     checkTitle(exercise.title, 'lesson.md');
     if (keys.has(exercise.slug)) fail('lesson.md', `powtórzony klucz kroku: ${exercise.slug}.`);
     keys.add(exercise.slug);
-    const settings = JSON.stringify({ slug: exercise.slug, runtime: exercise.runtime, hidden: exercise.hidden });
+    const settings = JSON.stringify({ slug: exercise.slug, runtime: exercise.runtime, hidden: exercise.hidden, kind: exercise.kind });
     const title = exercise.title.replace(/[\\`*_[\]<>#~&]/g, '\\$&');
     // A longer fence prevents student starter code containing backticks from closing its own block.
     const fence = '`'.repeat(Math.max(3, ...(exercise.code.match(/`+/g) ?? []).map(run => run.length + 1)));
-    return `## ${title}\n<!-- exercise: ${settings} -->\n\n${normalizeStepMarkdown(exercise.markdown)}\n\n${fence}python starter\n${exercise.code}\n${fence}`;
+    const starter = exercise.kind === 'explanation' && !exercise.code ? '' : `\n\n${fence}python starter\n${exercise.code}\n${fence}`;
+    return `## ${title}\n<!-- exercise: ${settings} -->\n\n${normalizeStepMarkdown(exercise.markdown)}${starter}`;
   });
   const content = `---\nformat: notebook-v1\nslug: ${lesson.slug}\ntitle: ${JSON.stringify(lesson.title)}\n---\n\n${sections.join('\n\n')}\n`;
   parseNotebook(content);

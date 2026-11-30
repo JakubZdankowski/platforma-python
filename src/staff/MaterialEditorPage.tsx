@@ -8,6 +8,7 @@ import type { NotebookExercise } from '../lessons/notebookFormat.mjs';
 import { publicationLabels } from './MaterialsPage';
 import { useMaterialEditor } from './useMaterialEditor';
 import './material-authoring.css';
+import { MediaInsert } from './MediaInsert';
 
 export function MaterialEditorPage() {
   const { lessonId = 'new' } = useParams();
@@ -76,35 +77,36 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
         {importError && <Notice tone="error">{importError}</Notice>}
         <div className="authoring-studio">
           <aside className="authoring-outline" aria-label="Ćwiczenia lekcji">
-            <h2 className="authoring-section-label">ĆWICZENIA <span>{String(exercises.length).padStart(2, '0')}</span></h2>
+            <h2 className="authoring-section-label">ELEMENTY LEKCJI <span>{String(exercises.length).padStart(2, '0')}</span></h2>
             <div className="authoring-exercises">{exercises.map((item, index) => <Button unstyled type="button" key={item.id ?? index} className={`exercise-tab authoring-exercise${item.hidden ? ' is-hidden' : ''}`} onClick={() => actions.selectExercise(index)} aria-pressed={selected === index}>
-              <span className="authoring-number">{index + 1}. </span><span className="authoring-exercise-text">{item.title}{item.hidden && <span className="exercise-hidden-label"> — Ukryte</span>}<span className="authoring-runtime" aria-hidden="true" data-label={item.runtime === 'python-turtle' ? 'Żółw' : 'Konsola'} /></span>
+              <span className="authoring-number">{index + 1}. </span><span className="authoring-exercise-text">{item.title}{item.hidden && <span className="exercise-hidden-label"> — Ukryte</span>}<span className="authoring-runtime" aria-hidden="true" data-label={item.kind === 'explanation' ? 'Wyjaśnienie' : item.runtime === 'python-turtle' ? 'Żółw' : 'Konsola'} /></span>
             </Button>)}</div>
-            {editable && <Button variant="quiet" className="authoring-add" onClick={actions.addExercise}>+ Ćwiczenie</Button>}
+            {editable && <><Button variant="quiet" className="authoring-add" onClick={actions.addExercise}>+ Ćwiczenie</Button><Button variant="quiet" className="authoring-add" onClick={actions.addExplanation}>+ Wyjaśnienie</Button></>}
           </aside>
           <div className="authoring-editor">{exercise ? <>
-            <div className="authoring-exercise-controls"><span>Ćwiczenie {selected + 1} z {exercises.length}</span>
+            <div className="authoring-exercise-controls"><span>Element {selected + 1} z {exercises.length}</span>
               {editable && <div className="authoring-exercise-actions" role="group" aria-label="Kolejność wybranego ćwiczenia">
                 <Button size="compact" disabled={selected === 0} onClick={() => actions.moveExercise(-1)} aria-label="Przesuń wcześniej" title="Przesuń wcześniej">Wcześniej</Button>
                 <Button size="compact" disabled={selected === exercises.length - 1} onClick={() => actions.moveExercise(1)} aria-label="Przesuń później" title="Przesuń później">Później</Button>
                 <Button size="compact" onClick={actions.toggleHidden}>{exercise.hidden ? 'Pokaż uczniom' : 'Ukryj'}</Button>{!exercise.id && <Button variant="quiet" size="compact" onClick={actions.removeExercise}>Usuń ćwiczenie</Button>}
               </div>}
             </div>
-            <div className="authoring-details">
-              <label className="field">Tytuł ćwiczenia<input maxLength={200} readOnly={!editable} value={exercise.title} onChange={event => actions.updateExercise({ title: event.target.value })} /></label>
-              <label className="field">Środowisko<select disabled={!editable} value={exercise.runtime} onChange={event => actions.updateExercise({ runtime: event.target.value as NotebookExercise['runtime'] })}><option value="python-console">Python — konsola</option><option value="python-turtle">Python — żółw</option></select></label>
+            <div className="authoring-details" data-kind={exercise.kind ?? 'exercise'}>
+              <label className="field">{exercise.kind === 'explanation' ? 'Tytuł wyjaśnienia' : 'Tytuł ćwiczenia'}<input maxLength={200} readOnly={!editable} value={exercise.title} onChange={event => actions.updateExercise({ title: event.target.value })} /></label>
+              <label className="field">Typ elementu<select disabled={!editable} value={exercise.kind ?? 'exercise'} onChange={event => actions.updateExercise({ kind: event.target.value as NotebookExercise['kind'] })}><option value="exercise">Ćwiczenie z kodem</option><option value="explanation">Wyjaśnienie</option></select></label>
+              {exercise.kind !== 'explanation' && <label className="field">Środowisko<select disabled={!editable} value={exercise.runtime} onChange={event => actions.updateExercise({ runtime: event.target.value as NotebookExercise['runtime'] })}><option value="python-console">Python — konsola</option><option value="python-turtle">Python — żółw</option></select></label>}
             </div>
             <div className="authoring-split">
               <section className="authoring-write" aria-label="Redagowanie instrukcji"><h2 className="authoring-section-label">INSTRUKCJA <span>Markdown</span></h2>
                 {editable && <div className="authoring-format" role="group" aria-label="Formatowanie Markdown"><Button size="compact" onClick={() => insert('### ')} aria-label="Nagłówek" title="Nagłówek">H₃</Button><Button size="compact" onClick={() => insert('**', '**')} aria-label="Pogrubienie" title="Pogrubienie"><b>B</b></Button><Button size="compact" onClick={() => insert('- ')}>Lista</Button><Button size="compact" onClick={() => insert('```python\n', '\n```')}>Kod</Button><Button size="compact" onClick={() => insert('> ')}>Wskazówka</Button></div>}
-                {editable && <Button size="compact" onClick={() => insert(`\n\n### Nowy etap\n<!-- stage: ${JSON.stringify({ slug: `etap-${crypto.randomUUID().replaceAll('-', '')}` })} -->\n\n`, 'Treść polecenia.\n')}>Dodaj etap ze wspólnym kodem</Button>}
+                {editable && <><Button size="compact" onClick={() => insert(`\n\n### Nowy etap\n<!-- stage: ${JSON.stringify({ slug: `etap-${crypto.randomUUID().replaceAll('-', '')}` })} -->\n\n`, 'Treść polecenia.\n')}>{exercise.kind === 'explanation' ? 'Dodaj etap wyjaśnienia' : 'Dodaj etap ze wspólnym kodem'}</Button><MediaInsert key={exercise.slug} onInsert={insert} /></>}
                 <label className="field"><span className="sr-only">Instrukcja Markdown</span><textarea ref={textarea} readOnly={!editable} rows={18} value={exercise.markdown} onChange={event => actions.updateExercise({ markdown: event.target.value })} /></label>
               </section>
               <section className="authoring-preview" aria-label="Podgląd instrukcji"><h2 className="authoring-section-label">OKIEM UCZNIA <span>Podgląd na żywo</span></h2><InstructionPreview key={exercise.id ?? selected} markdown={exercise.markdown} /></section>
             </div>
-            <section className="authoring-code" aria-label="Przygotowanie kodu"><h2 className="authoring-section-label">KOD POCZĄTKOWY <span>Python</span></h2><p>Od tego kodu uczeń rozpocznie ćwiczenie.</p>
+            {exercise.kind !== 'explanation' && <section className="authoring-code" aria-label="Przygotowanie kodu"><h2 className="authoring-section-label">KOD POCZĄTKOWY <span>Python</span></h2><p>Od tego kodu uczeń rozpocznie ćwiczenie.</p>
               <label className="field"><span className="sr-only">Kod początkowy ucznia</span><textarea rows={5} readOnly={!editable} value={exercise.code} onChange={event => actions.updateExercise({ code: event.target.value })} spellCheck={false} /></label>
-            </section>
+            </section>}
           </> : <div className="authoring-empty"><h2>Dodaj pierwsze ćwiczenie</h2><p>Wybierz „+ Ćwiczenie”, aby uzupełnić treść lekcji.</p></div>}</div>
         </div>
         {id && editable && <div className="authoring-danger"><Button variant="danger" size="compact" onClick={() => void actions.removeLesson()}>Usuń lekcję</Button></div>}

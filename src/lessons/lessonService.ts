@@ -15,7 +15,7 @@ export async function listLessons(client: AppSupabaseClient, classId?: string, l
     ids = lessonIds ? lessonIds.filter(id => assigned.has(id)) : [...assigned];
     if (!ids.length) return [];
   }
-  let query = client.from('lessons').select('id, title, exercises(id, title, instructions_markdown, starter_code, runtime_type, position)').order('position').order('slug');
+  let query = client.from('lessons').select('id, title, exercises(id, kind, title, instructions_markdown, starter_code, runtime_type, position)').order('position').order('slug');
   if (ids) query = query.in('id', ids);
   const { data, error } = await query;
   if (error) throw error;
@@ -24,6 +24,7 @@ export async function listLessons(client: AppSupabaseClient, classId?: string, l
     exercises: lesson.exercises.sort((a, b) => a.position - b.position || a.id.localeCompare(b.id)).map((e) => ({
       id: e.id, title: e.title, instructionsMarkdown: e.instructions_markdown,
       starterCode: e.starter_code, runtimeType: e.runtime_type as Exercise['runtimeType'],
+      ...(e.kind === 'explanation' ? { kind: 'explanation' as const } : {}),
     })),
   }));
 }
