@@ -12,7 +12,7 @@
 .coding-document-tab { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-2); min-height: 34px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--border); background: var(--surface-raised); color: var(--text-muted); }
 .coding-document-tab h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-control); font-weight: 600; letter-spacing: normal; line-height: 1.5; scroll-margin-top: var(--space-2); }
 .coding-lesson-title { margin-left: auto; min-width: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--font-meta); }
-.notebook-instructions { flex-shrink: 0; padding: var(--space-3); }
+.notebook-instructions { flex-shrink: 0; margin: var(--space-3); padding: var(--space-3); background: var(--surface); border: 0; border-radius: 0; }
 .notebook-instructions .markdown { max-width: 95ch; font-size: var(--font-control); line-height: 1.55; }
 .notebook-instructions .markdown :is(h1, h2, h3, h4, h5, h6) { margin-block: var(--space-3) var(--space-2); line-height: 1.4; font-size: var(--font-body); }
 .notebook-instructions .markdown > :first-child { margin-top: 0; }
@@ -48,15 +48,11 @@
 .notebook-page .output-placeholder .console-symbol { font-size: var(--font-body); line-height: 1.4; }
 .notebook-page .turtle-panel { width: 100%; }
 .notebook-page .turtle-canvas-frame { flex: none; border-radius: 0; }
-.notebook-statusbar { flex-shrink: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 30px; padding: 0 var(--space-2); background: var(--surface-raised); border-top: 1px solid var(--border); font-size: var(--font-meta); }
-.notebook-navigation { display: flex; align-items: center; gap: var(--space-1); }
-.notebook-navigation button { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--text); }
-.notebook-navigation button:hover:not(:disabled) { background: var(--surface-selected); }
+.notebook-statusbar { position: sticky; bottom: 0; z-index: 1; flex-shrink: 0; display: flex; align-items: center; gap: var(--space-3); min-height: 56px; padding: var(--space-2) var(--space-3); background: var(--surface-raised); border-top: 1px solid var(--border); font-size: var(--font-meta); }
 .notebook-step-count { color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.notebook-statusbar .completion-checkbox { margin: 0 0 0 auto; gap: var(--space-1); font-size: var(--font-meta); }
-.notebook-statusbar .completion-checkbox input { width: 16px; height: 16px; }
-.notebook-save-status.save-status { margin: 0 0 0 auto; color: var(--text-muted); font-size: var(--font-meta); white-space: nowrap; }
-.notebook-statusbar .completion-checkbox + .notebook-save-status { margin-left: 0; }
+.notebook-save-status.save-status { margin: 0; color: var(--text-muted); font-size: var(--font-meta); }
+.notebook-continue.button { margin-inline-start: auto; min-height: 40px; flex-shrink: 0; padding-inline: var(--space-4); border-radius: 3px; font-weight: 650; }
+.notebook-finished { color: var(--text-muted); }
 .notebook-contents { position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: var(--space-2); border-right: 1px solid var(--border); background: var(--surface-raised); }
 .notebook-contents[hidden] { display: none; }
 .notebook-contents-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin-bottom: var(--space-2); }
@@ -86,15 +82,16 @@
   .coding-rail-logo { width: 38px; }
   .coding-document-tab { padding-inline: var(--space-2); }
   .coding-lesson-title { display: none; }
-  .notebook-instructions { padding: var(--space-2); }
+  .notebook-instructions { margin: var(--space-2); padding: var(--space-2); }
   .notebook-workspace { padding-inline: var(--space-2); }
   .notebook-page .editor-header-actions .shortcut { display: none; }
   .notebook-page .run-controls { gap: var(--space-1); }
   .notebook-page .editor-header-actions .button { min-height: 32px; }
   .notebook-page .panel-heading { padding-inline: var(--space-2); }
-  .notebook-statusbar { flex-wrap: wrap; column-gap: var(--space-2); row-gap: 0; }
+  .notebook-statusbar { flex-wrap: wrap; column-gap: var(--space-2); row-gap: var(--space-1); padding-inline: var(--space-2); }
+  .notebook-finished { flex-basis: 100%; }
 }
 @media (pointer: coarse) {
-  .notebook-navigation button { min-width: 44px; min-height: 44px; }
+  .notebook-continue.button { min-height: 44px; }
   .notebook-page .editor-header-actions .button { min-height: 44px; }
 }

@@ -1,7 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { sessionFixture } from '../db/sessionFixture';
 
 const markdown = 'Wprowadzenie do projektu.\n\n### Pierwszy etap\n<!-- stage: {"slug":"first"} -->\n\nPobierz dane.\n\n### Podpowiedź\n\nUżyj input().\n\n### Drugi etap\n<!-- stage: {"slug":"second"} -->\n\nWyświetl wynik.';
+
+async function chooseStage(page: Page, title: string) {
+  await page.getByRole('button', { name: 'Spis treści', exact: true }).click();
+  const contents = page.viewportSize()!.width <= 720 ? page.getByRole('dialog') : page.locator('#notebook-contents');
+  await contents.getByRole('button', { name: new RegExp(title) }).click();
+}
 
 test('existing work survives adaptation; stages share autosave, editor, output, completion and safe navigation', async ({ page }) => {
   const f = await sessionFixture('admin');
@@ -22,36 +28,35 @@ test('existing work survives adaptation; stages share autosave, editor, output, 
     const editor = page.getByRole('textbox', { name: 'Edytor kodu Python' });
     await expect(editor).toHaveText('print("Moja wcześniejsza praca")');
     const mountedEditor = await editor.elementHandle();
-    await expect(page.getByRole('checkbox', { name: 'Oznacz cały projekt jako ukończony' })).toBeChecked();
+    await expect(page.getByRole('checkbox')).toHaveCount(0);
     await expect(page.locator('#notebook-contents')).toBeHidden();
     await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
     await expect(page.getByTestId('stdout')).toHaveText('Moja wcześniejsza praca\n', { timeout: 60_000 });
     await page.route('**/rest/v1/student_work?*', async route => route.request().method() === 'PATCH'
       ? route.fulfill({ status: 503, body: '{}' }) : route.continue());
     await editor.fill('print("Dalsza praca")');
-    await page.getByRole('button', { name: 'Następny etap', exact: true }).click();
+    await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('nie zostały zapisane');
     await expect(page.locator('#instruction-stage-title')).toHaveText('Pierwszy etap');
     await expect(editor).toHaveText('print("Dalsza praca")');
     await expect(page.getByTestId('stdout')).toHaveText('Moja wcześniejsza praca\n');
     await page.unroute('**/rest/v1/student_work?*');
-    await page.getByRole('button', { name: 'Następny etap', exact: true }).click();
+    await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
     await expect(page.locator('#instruction-stage-title')).toHaveText('Drugi etap');
     expect(await mountedEditor!.evaluate(element => element === document.querySelector('.cm-content'))).toBe(true);
     await expect(page).toHaveURL(new RegExp(`${first.id}$`));
     await expect(page.getByTestId('stdout')).toHaveText('Moja wcześniejsza praca\n');
-    await expect(page.getByRole('checkbox')).toBeChecked();
     await editor.focus(); await editor.press('Control+End'); await editor.pressSequentially(' # historia');
-    await page.getByRole('button', { name: 'Poprzedni etap', exact: true }).click();
+    await chooseStage(page, 'Pierwszy etap');
     await editor.focus(); await editor.press('Control+z');
     await expect(editor).toHaveText('print("Dalsza praca")');
     await editor.fill('print(input("Imię: "))');
     await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
     await expect(page.getByRole('textbox', { name: 'Twoja odpowiedź' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Następny etap', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Przejdź dalej', exact: true })).toBeDisabled();
     await page.getByRole('textbox', { name: 'Twoja odpowiedź' }).fill('Ania'); await page.getByRole('textbox', { name: 'Twoja odpowiedź' }).press('Enter');
     await expect(page.getByTestId('stdout')).toContainText('Ania');
-    await page.getByRole('button', { name: 'Następny etap', exact: true }).click();
+    await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
     await page.screenshot({ path: 'test-results/shared-stages-desktop.png', fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.getByRole('button', { name: 'Spis treści', exact: true }).click();
@@ -63,7 +68,6 @@ test('existing work survives adaptation; stages share autosave, editor, output, 
     await page.screenshot({ path: 'test-results/shared-stages-mobile.png', fullPage: true });
     await page.reload();
     await expect(editor).toHaveText('print(input("Imię: "))');
-    await expect(page.getByRole('checkbox')).toBeChecked();
     const saved = (await f.admin.from('student_work').select('*').eq('student_id', f.studentId).single()).data!;
     expect(saved.exercise_id).toBe(first.id); expect(saved.status).toBe('completed'); expect(saved.last_run_success).toBe(true);
   } finally { await page.goto('/login'); await f.cleanup(); }
@@ -83,17 +87,19 @@ test('Turtle drawing survives stage changes and the boundary selects the adjacen
     const code = 'for i in range(4):\n    forward(80)\n    left(90)\nprint("Kwadrat")';
     await editor.fill(code); await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
     await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '4', { timeout: 60_000 });
-    await expect(page.getByRole('button', { name: 'Następny etap', exact: true })).toBeEnabled();
-    await page.getByRole('button', { name: 'Następny etap', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Przejdź dalej', exact: true })).toBeEnabled();
+    await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
+    expect((await f.admin.from('student_work').select('status').eq('exercise_id', first.id).single()).data?.status).toBe('in_progress');
     await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '4');
     await expect(page.getByTestId('stdout')).toContainText('Kwadrat');
     const drawing = (await page.locator('.turtle-panel').boundingBox())!;
     const coding = (await page.locator('.editor-panel').boundingBox())!;
     expect(drawing.x).toBeGreaterThan(coding.x + coding.width);
-    await page.getByRole('button', { name: 'Następne zadanie', exact: true }).click();
+    await page.getByRole('button', { name: 'Przejdź dalej', exact: true }).click();
+    expect((await f.admin.from('student_work').select('status').eq('exercise_id', first.id).single()).data?.status).toBe('completed');
     await expect(page).toHaveURL(new RegExp(`${second.data!.id}$`));
     await expect(editor).toHaveText('print("osobny")'); await expect(page.getByTestId('stdout')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Poprzednie zadanie', exact: true }).click();
+    await chooseStage(page, 'Drugi etap');
     await expect(page.locator('#instruction-stage-title')).toHaveText('Drugi etap');
     await expect(editor).toHaveText(code.replaceAll('\n', ''));
     await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '0');

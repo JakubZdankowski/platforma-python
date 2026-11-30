@@ -10,7 +10,7 @@ import { TurtlePanel } from '../turtle/TurtlePanel';
 import { PanelResizer } from './PanelResizer';
 import { SampleExercisePicker } from './SampleExercisePicker';
 import type { Messages, Locale } from '../i18n/en';
-import { NotebookPage } from './NotebookPage';
+import { NotebookPage, type NotebookLesson } from './NotebookPage';
 import { parseInstructionStages } from '../lessons/instructionStages.mjs';
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor').then((module) => ({ default: module.CodeEditor })));
@@ -25,6 +25,9 @@ interface Props {
   onChange: (code: string) => void;
   onSelect: (index: number) => void | boolean | Promise<void | boolean>;
   lessonTitle?: string;
+  lessonId?: string;
+  lessons?: readonly NotebookLesson[];
+  onSelectLesson?: (lessonId: string) => void | boolean | Promise<void | boolean>;
   saveStatus?: string;
   beforeRun?: () => Promise<boolean>;
   onRunResult?: (result: ExecutionResult) => void;
@@ -40,7 +43,7 @@ interface Props {
 }
 
 export function ExercisePage({ messages: t, locale, exercise, exercises, exerciseIndex, code, onChange: setCode,
-  onSelect, lessonTitle, saveStatus, beforeRun, onRunResult, onReset, backLink, warning, readOnly = false, completed, onCompletedChange, switching = false, notebook = false, onBusyChange }: Props) {
+  onSelect, lessonTitle, lessonId, lessons, onSelectLesson, saveStatus, beforeRun, onRunResult, onReset, backLink, warning, readOnly = false, completed, onCompletedChange, switching = false, notebook = false, onBusyChange }: Props) {
   const turtleEnabled = exercise.runtimeType === 'python-turtle';
   const [activePanel, setActivePanel] = useState<'instructions' | 'contents' | null>('instructions');
   useEffect(() => { setActivePanel('instructions'); }, [exercise.id]);
@@ -87,28 +90,50 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
       } finally { preparingRef.current = false; setPreparing(false); }
     })();
   }, [readOnly, switching, runner.run, runner.isBusy, code, t.inputUnavailable, t.inputInitializationFailed, turtleEnabled, beforeRun, onRunResult]);
-  const selectExercise = useCallback((index: number, stageSlug?: string) => {
-    if (index < 0 || index >= exercises.length || preparingRef.current || selectingRef.current || runner.isBusy || switching) return;
-    const target = exercises[index]!;
-    const targetSlug = stageSlug ?? instructions[index]?.stages[0]?.slug;
-    if (index === exerciseIndex && targetSlug === instruction.stages[stageIndex]?.slug) return;
+  const navigateSafely = useCallback(async (action: () => void | boolean | Promise<void | boolean>, complete = false) => {
+    if (preparingRef.current || selectingRef.current || runner.isBusy || switching || complete && readOnly) return false;
     selectingRef.current = true;
     setSelecting(true);
     setStageSaveFailed(false);
-    void Promise.resolve().then(async () => {
-      // An instruction stage retains the mounted editor, runner and work writer.
-      if (index === exerciseIndex) {
-        if (beforeRun && !await beforeRun()) { setStageSaveFailed(true); return; }
-      } else if (await onSelect(index) === false) return;
+    try {
+      if (complete) onCompletedChange?.(true);
+      if (beforeRun && !await beforeRun()) { setStageSaveFailed(true); return false; }
+      return await action() !== false;
+    } catch { setStageSaveFailed(true); return false; }
+    finally { selectingRef.current = false; setSelecting(false); }
+  }, [beforeRun, onCompletedChange, runner.isBusy, switching, readOnly]);
+  const selectExercise = useCallback((index: number, stageSlug?: string, complete = false) => {
+    if (index < 0 || index >= exercises.length) return Promise.resolve(false);
+    const target = exercises[index]!;
+    const targetSlug = stageSlug ?? instructions[index]?.stages[0]?.slug;
+    if (!complete && index === exerciseIndex && targetSlug === instruction.stages[stageIndex]?.slug) return Promise.resolve(true);
+    return navigateSafely(async () => {
+      if (index !== exerciseIndex && await onSelect(index) === false) return false;
       setStagePosition({ exerciseId: target.id, slug: targetSlug });
-    }).catch(() => setStageSaveFailed(true)).finally(() => { selectingRef.current = false; setSelecting(false); });
-  }, [exerciseIndex, exercises, instructions, instruction, stageIndex, beforeRun, onSelect, runner.isBusy, switching]);
+    }, complete);
+  }, [exerciseIndex, exercises, instructions, instruction, stageIndex, navigateSafely, onSelect]);
+  const selectLesson = (id: string) => id === lessonId ? selectExercise(0)
+    : navigateSafely(async () => {
+      if (!onSelectLesson || await onSelectLesson(id) === false) return false;
+      setStagePosition(undefined);
+    });
+  async function continueExercise(): Promise<'next' | 'end' | false> {
+    if (stageIndex < instruction.stages.length - 1) {
+      return await selectExercise(exerciseIndex, instruction.stages[stageIndex + 1]!.slug) ? 'next' : false;
+    }
+    if (exerciseIndex < exercises.length - 1) return await selectExercise(exerciseIndex + 1, undefined, true) ? 'next' : false;
+    const lessonIndex = lessons?.findIndex(item => item.id === lessonId) ?? -1;
+    const nextLesson = lessonIndex >= 0 ? lessons?.slice(lessonIndex + 1).find(item => !item.disabled) : undefined;
+    if (nextLesson && onSelectLesson) return await navigateSafely(() => onSelectLesson(nextLesson.id), true) ? 'next' : false;
+    return await navigateSafely(() => true, true) ? 'end' : false;
+  }
   const output = <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} />;
 
   if (notebook) return <NotebookPage messages={t} exercise={exercise} exercises={exercises} exerciseIndex={exerciseIndex}
     lessonTitle={lessonTitle} backLink={backLink} warning={stageSaveFailed ? t.stagesSaveFailed : warning ?? (instruction.invalid ? t.stagesInvalid : undefined)} busy={busy} readOnly={readOnly}
     instructions={instructions} stageIndex={stageIndex}
-    completed={completed} onCompletedChange={onCompletedChange} onSelect={selectExercise} saveStatus={saveStatus}
+    lessonId={lessonId} lessons={lessons} onSelectLesson={onSelectLesson ? selectLesson : undefined}
+    onContinue={continueExercise} onSelect={selectExercise} saveStatus={saveStatus}
     editor={<section className="editor-panel" aria-labelledby="editor-title">
       <div className="panel-heading">
         <h2 id="editor-title"><span className="sr-only">{t.editorTitle}</span><span className="coding-file-tab" aria-hidden="true"><Icon kind="code" size={16} />main.py</span></h2>

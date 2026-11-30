@@ -1,5 +1,4 @@
 import { Button } from '../app/ui/Button';
-import { Icon } from '../app/ui/Icon';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useAuth, useProfile } from '../auth/AuthProvider';
@@ -21,7 +20,11 @@ export function StudentExercisePage({ messages: t, locale }: { messages: Message
   useEffect(() => {
     let active = true;
     setContent(null);
-    void (moduleId ? listModuleLessons(client, moduleId) : listLessons(client)).then((lessons) => { if (active) setContent({ lessons }); }).catch(() => { if (active) setContent('error'); });
+    void (async () => {
+      const [all, contextual] = await Promise.all([listLessons(client), moduleId ? listModuleLessons(client, moduleId) : Promise.resolve([])]);
+      const ids = new Set(contextual.map(lesson => lesson.id));
+      if (active) setContent({ lessons: [...contextual, ...all.filter(lesson => !ids.has(lesson.id))] });
+    })().catch(() => { if (active) setContent('error'); });
     return () => { active = false; };
   }, [client, moduleId, attempt]);
   const back = <p><Link to={home}>{t.allLessons}</Link></p>;
@@ -38,10 +41,10 @@ export function StudentExercisePage({ messages: t, locale }: { messages: Message
   const index = lesson?.exercises.findIndex((e) => e.id === exerciseId) ?? -1;
   const exercise = lesson?.exercises[index];
   if (!lesson || !exercise) return <main className="account-page">{back}<p role="alert">{t.exerciseNotFound}</p></main>;
-  return <SavedExercise key={lesson.id} lesson={lesson} exercise={exercise} index={index} messages={t} locale={locale} />;
+  return <SavedExercise lessons={content.lessons} lesson={lesson} exercise={exercise} index={index} messages={t} locale={locale} />;
 }
 
-function SavedExercise({ lesson, exercise, index, messages: t, locale }: { lesson: Lesson; exercise: Exercise; index: number; messages: Messages; locale: Locale }) {
+function SavedExercise({ lessons, lesson, exercise, index, messages: t, locale }: { lessons: Lesson[]; lesson: Lesson; exercise: Exercise; index: number; messages: Messages; locale: Locale }) {
   const { client } = useAuth();
   const profile = useProfile();
   const navigate = useNavigate();
@@ -51,16 +54,28 @@ function SavedExercise({ lesson, exercise, index, messages: t, locale }: { lesso
   const [prepared, setPrepared] = useState<PreparedWork>();
   const [switchError, setSwitchError] = useState(false);
   const [switching, setSwitching] = useState(false);
-  const [runtimeBusy, setRuntimeBusy] = useState(false);
   const work = useStudentWork(client, profile.id, exercise, prepared);
-  const backLink = <Link to={home} className="coding-rail-button" aria-label={t.allLessons} title={t.allLessons} aria-disabled={runtimeBusy || switching} onClick={(event) => { event.preventDefault(); if (runtimeBusy || switching) return; void work.flush().then((ok) => { if (ok || work.state.status !== 'ready') void navigate(home); }); }}><Icon kind="book" /></Link>;
+  async function openExercise(target: Exercise | undefined) {
+    if (switching || !target) return false;
+    setSwitching(true); setSwitchError(false);
+    try {
+      if (!await work.flush()) return false;
+      const loaded = await prepareStudentWork(client, profile.id, target);
+      if (!await work.flush()) return false;
+      setPrepared(loaded);
+      await navigate(`/student/exercises/${target.id}`, { state: { moduleId } });
+      return true;
+    } catch { setSwitchError(true); return false; }
+    finally { setSwitching(false); }
+  }
   const back = <p><Link to={home}>{t.allLessons}</Link></p>;
   if (work.state.status !== 'ready') return <main className="account-page">{back}
     {work.state.status === 'loading' ? <p role="status">{t.loadingData}</p> : <div role="alert"><p>{t.dataUnavailable}</p>
       <Button type="button" variant="secondary" onClick={work.retry}>{t.retry}</Button></div>}
   </main>;
-  return <ExercisePage messages={t} locale={locale} exercise={exercise} exercises={lesson.exercises} backLink={backLink}
-    notebook onBusyChange={setRuntimeBusy}
+  return <ExercisePage messages={t} locale={locale} exercise={exercise} exercises={lesson.exercises}
+    notebook lessonId={lesson.id} lessons={lessons.map(item => ({ id: item.id, title: item.title, disabled: item.exercises.length === 0 }))}
+    onSelectLesson={id => openExercise(lessons.find(item => item.id === id)?.exercises[0])}
     switching={switching}
     exerciseIndex={index} lessonTitle={lesson.title} code={work.state.code} onChange={work.change}
     completed={work.state.completed} onCompletedChange={work.setCompleted}
@@ -72,20 +87,5 @@ function SavedExercise({ lesson, exercise, index, messages: t, locale }: { lesso
         : work.state.save === 'error' ? 'Zmiany nie zostały zapisane — ponawiam zapis. Zachowaj otwartą kartę lub skopiuj kod w bezpieczne miejsce.' : undefined}
     saveStatus={work.state.save === 'saved' ? t.savedCode : work.state.save === 'error' ? t.retryingSave : t.savingCode}
     beforeRun={work.flush} onRunResult={work.recordRun} onReset={() => { work.change(exercise.starterCode); void work.flush(); }}
-    onSelect={async (next) => {
-      if (switching) return false;
-      setSwitching(true);
-      setSwitchError(false);
-      try {
-        if (!await work.flush()) return false;
-        const target = lesson.exercises[next]!;
-        const loaded = await prepareStudentWork(client, profile.id, target);
-        // Edits made while the next exercise loads must also be saved before leaving.
-        if (!await work.flush()) return false;
-        setPrepared(loaded);
-        await navigate(`/student/exercises/${target.id}`, { state: { moduleId } });
-        return true;
-      } catch { setSwitchError(true); return false; }
-      finally { setSwitching(false); }
-    }} />;
+    onSelect={next => openExercise(lesson.exercises[next])} />;
 }

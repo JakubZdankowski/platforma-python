@@ -9,6 +9,8 @@ import blueLogo from '../assets/blue-logo.png';
 import type { StagedInstructions } from '../lessons/instructionStages.mjs';
 import './notebook.css';
 
+export interface NotebookLesson { id: string; title: string; disabled?: boolean }
+
 interface Props {
   messages: Messages;
   exercise: Exercise;
@@ -17,13 +19,15 @@ interface Props {
   instructions: readonly StagedInstructions[];
   stageIndex: number;
   lessonTitle?: string;
+  lessonId?: string;
+  lessons?: readonly NotebookLesson[];
+  onSelectLesson?: (id: string) => void | Promise<boolean>;
   backLink?: ReactNode;
   warning?: string;
   saveStatus?: string;
   busy: boolean;
   readOnly: boolean;
-  completed?: boolean;
-  onCompletedChange?: (completed: boolean) => void;
+  onContinue: () => Promise<'next' | 'end' | false>;
   onSelect: (index: number, stageSlug?: string) => void;
   editor: ReactNode;
   drawing?: ReactNode;
@@ -31,13 +35,15 @@ interface Props {
 }
 
 /** Notebook presentation only; work persistence and Python execution stay in their existing owners. */
-export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, instructions, stageIndex, lessonTitle, backLink, warning,
-  saveStatus, busy, readOnly, completed, onCompletedChange, onSelect, editor, drawing, output }: Props) {
-  const [open, setOpen] = useState(false);
+export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, instructions, stageIndex, lessonTitle, lessonId, lessons, onSelectLesson, backLink, warning,
+  saveStatus, busy, readOnly, onContinue, onSelect, editor, drawing, output }: Props) {
+  const [activePanel, setActivePanel] = useState<'contents' | 'lessons' | null>(null);
+  const [finished, setFinished] = useState(false);
+  const open = activePanel !== null;
   const setAccountTarget = useContext(AccountControlsTarget);
   const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 720px)').matches);
   const panel = useRef<HTMLDialogElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const lastTrigger = useRef<HTMLButtonElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const stageHeading = useRef<HTMLHeadingElement>(null);
   const instruction = instructions[exerciseIndex]!;
@@ -60,18 +66,28 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
     if (position !== previous.current) {
       previous.current = position;
       panel.current?.close();
-      setOpen(false);
+      setActivePanel(null);
+      setFinished(false);
       const target = stageHeading.current ?? heading.current;
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: 'start' });
     }
   }, [position]);
-  function close() { setOpen(false); toggle.current?.focus({ preventScroll: true }); }
+  function close() { setActivePanel(null); lastTrigger.current?.focus({ preventScroll: true }); }
+  function togglePanel(kind: 'contents' | 'lessons', trigger: HTMLButtonElement) {
+    lastTrigger.current = trigger;
+    setActivePanel(current => current === kind ? null : kind);
+  }
   const contents = <>
-    <div className="notebook-contents-heading"><h2 id={mobile ? 'mobile-contents-title' : 'contents-title'}>{t.contents}</h2>
+    <div className="notebook-contents-heading"><h2 id={mobile ? 'mobile-contents-title' : 'contents-title'}>{activePanel === 'lessons' ? t.allLessons : t.contents}</h2>
       <Button type="button" variant="quiet" size="compact" onClick={close} aria-label={t.closeContents}><Icon kind="close" size={18} /></Button>
     </div>
-    <p className="notebook-lesson-name">{lessonTitle}</p>
+    {activePanel === 'lessons' ? <ol className="lesson-contents-list">{lessons?.map((lesson, index) => <li key={lesson.id}>
+      <Button unstyled type="button" disabled={busy || lesson.disabled} aria-current={lesson.id === lessonId ? 'page' : undefined}
+        onClick={() => { void Promise.resolve(onSelectLesson?.(lesson.id)).then(ok => { if (ok !== false) close(); }); }}>
+        <span className="notebook-step-index">{index + 1}</span><span>{lesson.title}</span>
+      </Button>
+    </li>)}</ol> : <><p className="notebook-lesson-name">{lessonTitle}</p>
     <ol className="lesson-contents-list">{exercises.map((item, index) => <li key={item.id}>
       <Button unstyled type="button" aria-current={index === exerciseIndex && !instructions[index]?.stages.length ? 'step' : undefined} disabled={busy}
         className={index === exerciseIndex ? 'is-selected' : undefined}
@@ -84,14 +100,15 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
           <span className="notebook-step-index">{partIndex + 1}.</span><span>{part.title}</span>
         </Button>
       </li>)}</ol>}
-    </li>)}</ol>
+    </li>)}</ol></>}
   </>;
   return <main className={`page notebook-page${drawing ? ' notebook-with-turtle' : ''}${open && !mobile ? ' notebook-contents-open' : ''}`}>
     <nav className="coding-activity-bar" aria-label={t.lessonPanels}>
       <div className="coding-activity-top">
-        <Button ref={toggle} unstyled type="button" className="coding-rail-button" aria-label={t.contents} title={t.contents} aria-expanded={open}
-          aria-controls={mobile ? 'notebook-mobile-contents' : 'notebook-contents'} onClick={() => setOpen(value => !value)}><Icon kind="list" size={24} /></Button>
-        {backLink}
+        <Button unstyled type="button" className="coding-rail-button" aria-label={t.contents} title={t.contents} aria-expanded={activePanel === 'contents'}
+          aria-controls={mobile ? 'notebook-mobile-contents' : 'notebook-contents'} onClick={event => togglePanel('contents', event.currentTarget)}><Icon kind="list" size={24} /></Button>
+        {onSelectLesson && lessons ? <Button unstyled type="button" className="coding-rail-button" aria-label={t.allLessons} title={t.allLessons} aria-expanded={activePanel === 'lessons'}
+          aria-controls={mobile ? 'notebook-mobile-contents' : 'notebook-contents'} onClick={event => togglePanel('lessons', event.currentTarget)}><Icon kind="book" /></Button> : backLink}
       </div>
       <div className="coding-activity-bottom">
         <div ref={setAccountTarget} className="coding-account-controls" />
@@ -101,7 +118,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
     <div className="notebook-layout">
       {!mobile && <aside id="notebook-contents" className="notebook-contents" hidden={!open} aria-labelledby="contents-title">{contents}</aside>}
       {mobile && <dialog ref={panel} id="notebook-mobile-contents" className="notebook-contents-dialog" aria-labelledby="mobile-contents-title"
-        onCancel={(event) => { event.preventDefault(); close(); }} onClose={() => setOpen(false)} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
+        onCancel={(event) => { event.preventDefault(); close(); }} onClose={() => setActivePanel(null)} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="notebook-contents-dialog-body">{contents}</div>
       </dialog>}
       <div className="notebook-step">
@@ -122,17 +139,13 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
           <div className="notebook-output">{output}</div>
         </div>
         <footer className="notebook-statusbar">
-          <nav className="notebook-navigation" aria-label={t.lessonExercises}>
-            <Button unstyled type="button" title={stage && stageIndex > 0 ? t.previousStage : t.previousExercise} disabled={busy || exerciseIndex === 0 && stageIndex === 0}
-              onClick={() => stage && stageIndex > 0 ? onSelect(exerciseIndex, instruction.stages[stageIndex - 1]!.slug) : onSelect(exerciseIndex - 1, instructions[exerciseIndex - 1]?.stages.at(-1)?.slug)}
-              aria-label={stage && stageIndex > 0 ? t.previousStage : t.previousExercise}><Icon kind="previous" size={17} /></Button>
-            <span className="notebook-step-count" aria-live="polite">{stage ? t.stageCount(stageIndex + 1, instruction.stages.length) : t.stepCount(exerciseIndex + 1, exercises.length)}</span>
-            <Button unstyled type="button" title={stage && stageIndex < instruction.stages.length - 1 ? t.nextStage : t.nextExercise} disabled={busy || exerciseIndex === exercises.length - 1 && (!stage || stageIndex === instruction.stages.length - 1)}
-              onClick={() => stage && stageIndex < instruction.stages.length - 1 ? onSelect(exerciseIndex, instruction.stages[stageIndex + 1]!.slug) : onSelect(exerciseIndex + 1)}
-              aria-label={stage && stageIndex < instruction.stages.length - 1 ? t.nextStage : t.nextExercise}><Icon kind="next" size={17} /></Button>
-          </nav>
-          {onCompletedChange && <label className="completion-checkbox"><input type="checkbox" checked={completed ?? false} aria-label={stage ? t.markProjectCompleted : t.markCompleted} disabled={readOnly || busy} onChange={event => onCompletedChange(event.target.checked)} />{stage ? t.projectCompleted : t.completed}</label>}
+          <span className="notebook-step-count" aria-live="polite">{stage ? t.stageCount(stageIndex + 1, instruction.stages.length) : t.stepCount(exerciseIndex + 1, exercises.length)}</span>
+          {finished && <span className="notebook-finished" role="status">{t.chooseNextLesson}</span>}
           {saveStatus && <span className="save-status notebook-save-status" role="status">{saveStatus}</span>}
+          <Button variant="primary" className="notebook-continue" disabled={readOnly || busy} onClick={event => {
+            lastTrigger.current = event.currentTarget;
+            void onContinue().then(result => { if (result === 'end') { setFinished(true); setActivePanel(onSelectLesson ? 'lessons' : 'contents'); } });
+          }}>{t.continueExercise}</Button>
         </footer>
       </div>
     </div>
