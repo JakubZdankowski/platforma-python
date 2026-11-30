@@ -6,7 +6,7 @@ const teacherEmail = `ui-audit-${Date.now()}@example.test`;
 const teacherPassword = 'ui-audit-test-password';
 const title = 'Audyt UI: bardzo długa nazwa materiału o zmiennych, obliczeniach i programowaniu w Pythonie';
 
-test('admin can cancel deletions, remove an exercise on save, delete a module and a lesson', async ({ page }) => {
+test('admin hides an exercise preserving work and can explicitly delete a module and a lesson', async ({ page }) => {
   const service = adminClient();
   const lesson = await service.from('lessons').insert({ teacher_id: teacherId, title: 'Lekcja do usunięcia', slug: `delete-${Date.now()}`, publication_status: 'approved' }).select('id').single();
   if (lesson.error) throw lesson.error;
@@ -26,16 +26,16 @@ test('admin can cancel deletions, remove an exercise on save, delete a module an
     await page.getByRole('button', { name: 'Zaloguj się', exact: true }).click();
     await expect(page).toHaveURL(/\/admin$/);
     await page.goto(`/admin/materials/${lesson.data.id}`);
-    page.once('dialog', dialog => dialog.dismiss());
-    await page.getByRole('button', { name: 'Usuń ćwiczenie', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Usuń ćwiczenie', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Ukryj', exact: true }).click();
+    await page.getByRole('button', { name: 'Pokaż uczniom', exact: true }).click();
     await expect(page.getByLabel('Tytuł ćwiczenia', { exact: true })).toHaveValue('Ćwiczenie do usunięcia');
-    page.once('dialog', dialog => dialog.accept());
-    await page.getByRole('button', { name: 'Usuń ćwiczenie', exact: true }).click();
+    await page.getByRole('button', { name: 'Ukryj', exact: true }).click();
     expect((await service.from('exercises').select('id').eq('id', exercise.data.id)).data).toHaveLength(1);
     await page.getByRole('button', { name: 'Zatwierdź i zapisz', exact: true }).click();
     await expect(page.getByText('Lekcja zatwierdzona. Możesz dodać ją do modułu.')).toBeVisible();
-    expect((await service.from('exercises').select('id').eq('id', exercise.data.id)).data).toHaveLength(0);
-    expect((await service.from('student_work').select('exercise_id').eq('exercise_id', exercise.data.id)).data).toHaveLength(0);
+    expect((await service.from('exercises').select('is_hidden').eq('id', exercise.data.id).single()).data?.is_hidden).toBe(true);
+    expect((await service.from('student_work').select('exercise_id').eq('exercise_id', exercise.data.id)).data).toHaveLength(1);
     await page.reload();
     await expect(page.getByRole('button', { name: 'Usuń ćwiczenie', exact: true })).toHaveCount(0);
     await page.goto(`/admin/modules/${module.data.id}`);

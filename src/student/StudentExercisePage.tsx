@@ -73,18 +73,19 @@ function SavedExercise({ lesson, exercise, index, messages: t, locale }: { lesso
     saveStatus={work.state.save === 'saved' ? t.savedCode : work.state.save === 'error' ? t.retryingSave : t.savingCode}
     beforeRun={work.flush} onRunResult={work.recordRun} onReset={() => { work.change(exercise.starterCode); void work.flush(); }}
     onSelect={async (next) => {
-      if (switching) return;
+      if (switching) return false;
       setSwitching(true);
       setSwitchError(false);
       try {
-        if (!await work.flush()) return;
+        if (!await work.flush()) return false;
         const target = lesson.exercises[next]!;
         const loaded = await prepareStudentWork(client, profile.id, target);
         // Edits made while the next exercise loads must also be saved before leaving.
-        if (!await work.flush()) return;
+        if (!await work.flush()) return false;
         setPrepared(loaded);
-        void navigate(`/student/exercises/${target.id}`, { state: { moduleId } });
-      } catch { setSwitchError(true); }
+        await navigate(`/student/exercises/${target.id}`, { state: { moduleId } });
+        return true;
+      } catch { setSwitchError(true); return false; }
       finally { setSwitching(false); }
     }} />;
 }

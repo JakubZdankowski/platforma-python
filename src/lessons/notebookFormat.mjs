@@ -1,4 +1,5 @@
 import { fromMarkdown } from 'mdast-util-from-markdown';
+import { parseInstructionStages } from './instructionStages.mjs';
 
 const slugPattern = /^[a-z0-9][a-z0-9_-]*$/;
 const runtimes = new Set(['python-console', 'python-turtle']);
@@ -59,6 +60,7 @@ function exerciseBody(source, filename) {
   if (code === undefined) fail(filename, 'każdy krok wymaga bloku python starter (może być pusty).');
   const markdown = trimBlankLines(applyEdits(source, edits));
   if (!markdown.trim()) fail(filename, 'uzupełnij treść polecenia.');
+  parseInstructionStages(markdown, filename);
   return { markdown, code };
 }
 
@@ -115,6 +117,7 @@ export function serializeNotebook(lesson) {
   checkTitle(lesson.title, 'lesson.md');
   const keys = new Set();
   const sections = lesson.exercises.map(exercise => {
+    parseInstructionStages(exercise.markdown, 'lesson.md');
     checkSlug(exercise.slug, 'lesson.md');
     checkTitle(exercise.title, 'lesson.md');
     if (keys.has(exercise.slug)) fail('lesson.md', `powtórzony klucz kroku: ${exercise.slug}.`);

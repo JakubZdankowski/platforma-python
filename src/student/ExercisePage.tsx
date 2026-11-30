@@ -1,6 +1,6 @@
 import { Button } from '../app/ui/Button';
 import { Icon } from '../app/ui/Icon';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Exercise } from '../exercises/types';
 import type { ExecutionResult } from '../runtime/protocol';
 import { MarkdownInstructions } from '../markdown/MarkdownInstructions';
@@ -11,6 +11,7 @@ import { PanelResizer } from './PanelResizer';
 import { SampleExercisePicker } from './SampleExercisePicker';
 import type { Messages, Locale } from '../i18n/en';
 import { NotebookPage } from './NotebookPage';
+import { parseInstructionStages } from '../lessons/instructionStages.mjs';
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor').then((module) => ({ default: module.CodeEditor })));
 
@@ -22,7 +23,7 @@ interface Props {
   exerciseIndex: number;
   code: string;
   onChange: (code: string) => void;
-  onSelect: (index: number) => void | Promise<void>;
+  onSelect: (index: number) => void | boolean | Promise<void | boolean>;
   lessonTitle?: string;
   saveStatus?: string;
   beforeRun?: () => Promise<boolean>;
@@ -55,11 +56,21 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
   const preparingRef = useRef(false);
   const [selecting, setSelecting] = useState(false);
   const selectingRef = useRef(false);
+  const [stagePosition, setStagePosition] = useState<{ exerciseId: string; slug?: string }>();
+  const [stageSaveFailed, setStageSaveFailed] = useState(false);
+  const instructions = useMemo(() => exercises.map(item => {
+    try { return { ...parseInstructionStages(item.instructionsMarkdown), invalid: false }; }
+    catch { return { overview: '', stages: [], invalid: true }; }
+  }), [exercises]);
+  const instruction = instructions[exerciseIndex]!;
+  const stageIndex = stagePosition?.exerciseId === exercise.id
+    ? Math.max(0, instruction.stages.findIndex(stage => stage.slug === stagePosition.slug)) : 0;
   const previousExercise = useRef(exercise.id);
   useEffect(() => {
     if (previousExercise.current !== exercise.id) {
       previousExercise.current = exercise.id;
       runner.clear();
+      setStageSaveFailed(false);
     }
   }, [exercise.id, runner.clear]);
   const busy = runner.isBusy || preparing || switching || selecting;
@@ -76,16 +87,27 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
       } finally { preparingRef.current = false; setPreparing(false); }
     })();
   }, [readOnly, switching, runner.run, runner.isBusy, code, t.inputUnavailable, t.inputInitializationFailed, turtleEnabled, beforeRun, onRunResult]);
-  const selectExercise = useCallback((index: number) => {
-    if (index < 0 || index >= exercises.length || index === exerciseIndex || preparingRef.current || selectingRef.current || runner.isBusy || switching) return;
+  const selectExercise = useCallback((index: number, stageSlug?: string) => {
+    if (index < 0 || index >= exercises.length || preparingRef.current || selectingRef.current || runner.isBusy || switching) return;
+    const target = exercises[index]!;
+    const targetSlug = stageSlug ?? instructions[index]?.stages[0]?.slug;
+    if (index === exerciseIndex && targetSlug === instruction.stages[stageIndex]?.slug) return;
     selectingRef.current = true;
     setSelecting(true);
-    void Promise.resolve().then(() => onSelect(index)).finally(() => { selectingRef.current = false; setSelecting(false); });
-  }, [exerciseIndex, exercises.length, onSelect, runner.isBusy, switching]);
+    setStageSaveFailed(false);
+    void Promise.resolve().then(async () => {
+      // An instruction stage retains the mounted editor, runner and work writer.
+      if (index === exerciseIndex) {
+        if (beforeRun && !await beforeRun()) { setStageSaveFailed(true); return; }
+      } else if (await onSelect(index) === false) return;
+      setStagePosition({ exerciseId: target.id, slug: targetSlug });
+    }).catch(() => setStageSaveFailed(true)).finally(() => { selectingRef.current = false; setSelecting(false); });
+  }, [exerciseIndex, exercises, instructions, instruction, stageIndex, beforeRun, onSelect, runner.isBusy, switching]);
   const output = <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} />;
 
   if (notebook) return <NotebookPage messages={t} exercise={exercise} exercises={exercises} exerciseIndex={exerciseIndex}
-    lessonTitle={lessonTitle} backLink={backLink} warning={warning} busy={busy} readOnly={readOnly}
+    lessonTitle={lessonTitle} backLink={backLink} warning={stageSaveFailed ? t.stagesSaveFailed : warning ?? (instruction.invalid ? t.stagesInvalid : undefined)} busy={busy} readOnly={readOnly}
+    instructions={instructions} stageIndex={stageIndex}
     completed={completed} onCompletedChange={onCompletedChange} onSelect={selectExercise} saveStatus={saveStatus}
     editor={<section className="editor-panel" aria-labelledby="editor-title">
       <div className="panel-heading">

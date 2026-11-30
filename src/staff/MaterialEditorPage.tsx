@@ -2,7 +2,7 @@ import { Notice } from '../app/ui/Patterns';
 import { Button } from '../app/ui/Button';
 import { useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { MarkdownInstructions } from '../markdown/MarkdownInstructions';
+import { InstructionPreview } from './InstructionPreview';
 import { downloadLessonInstructions, downloadLessonNotebook, type LessonInstructionsFormat } from './downloadLessonInstructions';
 import type { NotebookExercise } from '../lessons/notebookFormat.mjs';
 import { publicationLabels } from './MaterialsPage';
@@ -87,7 +87,7 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
               {editable && <div className="authoring-exercise-actions" role="group" aria-label="Kolejność wybranego ćwiczenia">
                 <Button size="compact" disabled={selected === 0} onClick={() => actions.moveExercise(-1)} aria-label="Przesuń wcześniej" title="Przesuń wcześniej">Wcześniej</Button>
                 <Button size="compact" disabled={selected === exercises.length - 1} onClick={() => actions.moveExercise(1)} aria-label="Przesuń później" title="Przesuń później">Później</Button>
-                <Button size="compact" onClick={actions.toggleHidden}>{exercise.hidden ? 'Pokaż uczniom' : 'Ukryj'}</Button><Button variant="quiet" size="compact" onClick={actions.removeExercise}>Usuń ćwiczenie</Button>
+                <Button size="compact" onClick={actions.toggleHidden}>{exercise.hidden ? 'Pokaż uczniom' : 'Ukryj'}</Button>{!exercise.id && <Button variant="quiet" size="compact" onClick={actions.removeExercise}>Usuń ćwiczenie</Button>}
               </div>}
             </div>
             <div className="authoring-details">
@@ -97,9 +97,10 @@ function MaterialEditor({ lessonId }: { lessonId: string }) {
             <div className="authoring-split">
               <section className="authoring-write" aria-label="Redagowanie instrukcji"><h2 className="authoring-section-label">INSTRUKCJA <span>Markdown</span></h2>
                 {editable && <div className="authoring-format" role="group" aria-label="Formatowanie Markdown"><Button size="compact" onClick={() => insert('### ')} aria-label="Nagłówek" title="Nagłówek">H₃</Button><Button size="compact" onClick={() => insert('**', '**')} aria-label="Pogrubienie" title="Pogrubienie"><b>B</b></Button><Button size="compact" onClick={() => insert('- ')}>Lista</Button><Button size="compact" onClick={() => insert('```python\n', '\n```')}>Kod</Button><Button size="compact" onClick={() => insert('> ')}>Wskazówka</Button></div>}
+                {editable && <Button size="compact" onClick={() => insert(`\n\n### Nowy etap\n<!-- stage: ${JSON.stringify({ slug: `etap-${crypto.randomUUID().replaceAll('-', '')}` })} -->\n\n`, 'Treść polecenia.\n')}>Dodaj etap ze wspólnym kodem</Button>}
                 <label className="field"><span className="sr-only">Instrukcja Markdown</span><textarea ref={textarea} readOnly={!editable} rows={18} value={exercise.markdown} onChange={event => actions.updateExercise({ markdown: event.target.value })} /></label>
               </section>
-              <section className="authoring-preview" aria-label="Podgląd instrukcji"><h2 className="authoring-section-label">OKIEM UCZNIA <span>Podgląd na żywo</span></h2><MarkdownInstructions markdown={exercise.markdown} /></section>
+              <section className="authoring-preview" aria-label="Podgląd instrukcji"><h2 className="authoring-section-label">OKIEM UCZNIA <span>Podgląd na żywo</span></h2><InstructionPreview key={exercise.id ?? selected} markdown={exercise.markdown} /></section>
             </div>
             <section className="authoring-code" aria-label="Przygotowanie kodu"><h2 className="authoring-section-label">KOD POCZĄTKOWY <span>Python</span></h2><p>Od tego kodu uczeń rozpocznie ćwiczenie.</p>
               <label className="field"><span className="sr-only">Kod początkowy ucznia</span><textarea rows={5} readOnly={!editable} value={exercise.code} onChange={event => actions.updateExercise({ code: event.target.value })} spellCheck={false} /></label>

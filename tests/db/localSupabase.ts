@@ -18,7 +18,8 @@ export function localKeys(): LocalKeys {
   if (keys) return keys;
   let status: Record<string, string>;
   try {
-    status = JSON.parse(execSync('pnpm exec supabase status -o json', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as Record<string, string>;
+    status = JSON.parse(execSync('pnpm exec supabase status -o json', { cwd: process.env.SUPABASE_TEST_WORKDIR,
+      encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })) as Record<string, string>;
   } catch {
     throw new Error('Local Supabase is not running. Start it with `pnpm supabase start` and reset it with `pnpm supabase db reset`.');
   }
@@ -26,6 +27,7 @@ export function localKeys(): LocalKeys {
   const publishableKey = status.PUBLISHABLE_KEY ?? status.ANON_KEY;
   const serviceKey = status.SECRET_KEY ?? status.SERVICE_ROLE_KEY;
   if (!url || !publishableKey || !serviceKey) throw new Error('Unexpected `supabase status` output');
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(url).hostname)) throw new Error('Tests require a local Supabase URL');
   keys = { url, publishableKey, serviceKey };
   return keys;
 }

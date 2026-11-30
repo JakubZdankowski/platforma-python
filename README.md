@@ -215,6 +215,9 @@ Testy jednostkowe obejmują runtime, Turtle, Markdown, konta, autosave, parser t
 
 ## Build i publikacja
 
+Etapy ze wspólnym programem, lokalny podgląd i bezpieczną adaptację istniejących
+materiałów opisuje [docs/shared-instruction-stages.md](docs/shared-instruction-stages.md).
+
 ```powershell
 pnpm build
 pnpm preview

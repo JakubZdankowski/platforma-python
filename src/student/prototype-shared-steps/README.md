@@ -3,7 +3,9 @@
 Pytanie do sprawdzenia: czy wyświetlanie jednego etapu instrukcji przy wspólnym
 kodzie, konsoli i ukończeniu całego ćwiczenia dobrze pasuje do rzeczywistych materiałów?
 Użytkownik wybrał wariant 2; demo zachowuje istniejący wygląd VS Code i nie proponuje
-innych kierunków wizualnych. Ocena rozwiązania czeka na użytkownika.
+innych kierunków wizualnych. Użytkownik zaakceptował wariant; właściwa integracja
+jest przygotowywana na `codex/shared-instruction-stages`, bez merge'a i publikacji
+do czasu odbioru. Instrukcje: `docs/shared-instruction-stages.md`.
 
 ## Uruchomienie
 

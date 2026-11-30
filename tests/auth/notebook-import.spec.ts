@@ -28,12 +28,17 @@ test('website export/import and later manual edits preserve exercise identities 
     expect(notebook.exercises.map(e => e.slug)).toEqual([first.slug, second.data.slug]);
     const changed = { ...notebook, title: 'Zmieniona lekcja', exercises: [
       { ...notebook.exercises[0]!, slug: 'brand-new-step', title: 'Nowy krok', code: 'print("nowy")' },
-      { ...notebook.exercises[0]!, title: 'Zmieniony pierwszy krok', code: '# nowy starter' },
+      { ...notebook.exercises[0]!, title: 'Zmieniony pierwszy krok', code: '# nowy starter', markdown: '### Dane\n<!-- stage: {"slug":"dane"} -->\n\nPobierz dane.\n\n### Wynik\n<!-- stage: {"slug":"wynik"} -->\n\nWyświetl wynik.' },
     ] };
     await page.getByLabel('Plik lekcji Markdown').setInputFiles({ name: 'renamed.md', mimeType: 'text/markdown', buffer: Buffer.from(serializeNotebook(changed)) });
     await expect(page.getByLabel('Tytuł lekcji')).toHaveValue(changed.title);
     await expect(page.locator('.exercise-tab')).toHaveCount(3);
     await expect(page.locator('.exercise-tab').last()).toContainText('Ukryte');
+    await page.locator('.exercise-tab').nth(1).click();
+    const preview = page.getByRole('region', { name: 'Podgląd instrukcji', exact: true });
+    await expect(preview.getByRole('heading', { name: 'Dane', exact: true })).toBeVisible();
+    await preview.getByRole('button', { name: 'Następny etap', exact: true }).click();
+    await expect(preview.getByRole('heading', { name: 'Wynik', exact: true })).toBeVisible();
     expect((await f.admin.from('exercises').select('id').eq('lesson_id', first.lesson_id)).data).toHaveLength(2);
     await page.getByRole('button', { name: 'Zatwierdź i zapisz', exact: true }).click();
     await expect(page.getByRole('status')).toContainText('Lekcja zatwierdzona');

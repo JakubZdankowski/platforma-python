@@ -4,6 +4,7 @@ import { useAuth, useProfile } from '../auth/AuthProvider';
 import type { Json } from '../database/database.types';
 import { parseNotebook } from '../lessons/notebookFormat.mjs';
 import { mergeNotebookExercises, type ExerciseDraft } from './notebookDraft';
+import { parseInstructionStages } from '../lessons/instructionStages.mjs';
 
 type PublicationStatus = 'draft' | 'pending' | 'approved';
 const newKey = (prefix: string) => `${prefix}-${crypto.randomUUID().replaceAll('-', '')}`;
@@ -79,9 +80,11 @@ export function useMaterialEditor(lessonId: string) {
   }
   function removeExercise() {
     const exercise = exercises[selected];
-    if (!editable || !exercise || !window.confirm(`Usunąć ćwiczenie „${exercise.title}”? Po zapisaniu lekcji jego prace uczniów zostaną trwale usunięte.`)) return;
+    if (!editable || busy || !exercise) return;
+    if (exercise.id) { if (!exercise.hidden) toggleHidden(); return; }
+    if (!window.confirm(`Usunąć niezapisane ćwiczenie „${exercise.title}”?`)) return;
     setExercises(prev => prev.filter((_, i) => i !== selected));
-    setSelected(Math.max(0, selected - 1)); setDirty(true); setNotice('Usunięcie ćwiczenia zostanie zastosowane po zapisaniu lekcji.');
+    setSelected(Math.max(0, selected - 1)); setDirty(true); setNotice('Usunięto niezapisane ćwiczenie.');
   }
   async function removeLesson() {
     if (!id || !editable || busy || !window.confirm(`Trwale usunąć lekcję „${title}”, wszystkie jej ćwiczenia i prace uczniów? Tej operacji nie można cofnąć.`)) return;
@@ -97,6 +100,8 @@ export function useMaterialEditor(lessonId: string) {
     if (!editable || busy) return;
     if (status === 'approved' && nextStatus === 'draft' && !window.confirm('Przywrócić lekcję do szkicu? Uczniowie stracą dostęp do ponownego zatwierdzenia.')) return;
     if (!title.trim() || exercises.some(x => !x.title.trim() || !x.markdown.trim())) { setNotice('Uzupełnij tytuł lekcji, tytuły ćwiczeń i instrukcje.'); return; }
+    try { for (const exercise of exercises) parseInstructionStages(exercise.markdown, exercise.title); }
+    catch (error) { setNotice(error instanceof Error ? error.message : 'Sprawdź format etapów.'); return; }
     setBusy(true); setNotice('');
     try {
       const payload = exercises.map(x => ({ id: x.id ?? null, slug: x.slug, title: x.title.trim(), markdown: x.markdown, code: x.code, runtime: x.runtime, hidden: x.hidden })) as Json;

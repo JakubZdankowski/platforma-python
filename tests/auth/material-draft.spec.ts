@@ -20,7 +20,7 @@ test('copying approved material preserves the original and protects unsaved draf
     await page.getByLabel('Instrukcja Markdown').fill('Changed draft instructions');
 
     page.once('dialog', dialog => dialog.dismiss());
-    await page.getByRole('link', { name: '← Materiały', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Ścieżka nawigacji' }).getByRole('link', { name: 'Materiały', exact: true }).click();
     await expect(page).toHaveURL(`/teacher/materials/${lessonId}`);
     await expect(page.getByLabel('Instrukcja Markdown')).toHaveValue('Changed draft instructions');
     page.once('dialog', dialog => dialog.dismiss());
