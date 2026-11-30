@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
+import { EditorView, drawSelection, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting, HighlightStyle } from '@codemirror/language';
 import { python } from '@codemirror/lang-python';
@@ -33,7 +33,6 @@ const editorTheme = EditorView.theme({
   '.cm-lineNumbers .cm-gutterElement': { minWidth: '30px', paddingRight: '12px' },
   // drawSelection paints behind the line, so its tint must remain translucent.
   '.cm-activeLine': { backgroundColor: 'rgba(130, 169, 235, 0.06)' },
-  '.cm-activeLineGutter': { backgroundColor: '#1b3856' },
   '.cm-cursor': { borderLeftColor: '#7fd6ff' },
   '.cm-selectionBackground': { backgroundColor: '#2b4263' },
   '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': { backgroundColor: '#3b6397' },
@@ -68,7 +67,7 @@ export function CodeEditor({ value, onChange, onRun, label, helpId, readOnly = f
       state: EditorState.create({
         doc: initial.current.value,
         extensions: [
-          lineNumbers(), highlightActiveLineGutter(), history(), drawSelection(),
+          lineNumbers(), history(), drawSelection(),
           indentOnInput(), bracketMatching(), python(), highlightActiveLine(),
           indentUnit.of('    '), EditorState.tabSize.of(4),
           indentGuides,
