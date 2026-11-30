@@ -60,6 +60,9 @@ pierwszy etap, także przy ponownym wybraniu aktualnej lekcji. Wybór przez spis
 nie zmienia ukończenia. Oba panele są domyślnie zamknięte; na telefonie używają dialogu.
 Przejścia czekają na zapis, a błąd zachowuje bieżący kod i wynik. Instrukcje są na
 białym, prostokątnym tle bez obrysu.
+Uruchomienie programu przewija widok do konsoli; wynik i błąd również są odsłaniane.
+Działa to dla przycisku i skrótu klawiaturowego. Pole `input()` zachowuje własne
+przewijanie do aktywnej odpowiedzi, a ograniczenie animacji w systemie wyłącza płynny ruch.
 
 ## Zachowanie zapisu
 

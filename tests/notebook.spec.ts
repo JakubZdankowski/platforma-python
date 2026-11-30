@@ -20,6 +20,7 @@ test('notebook grows and shrinks, retains output after a failed save, and restor
   expect((await page.locator('.editor-panel').boundingBox())!.height).toBeGreaterThan(initial.height + 500);
   await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
   await expect(page.getByText('Program zakończony', { exact: true })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: 'Konsola', exact: true })).toBeInViewport({ ratio: 1 });
   const output = page.getByTestId('stdout');
   await expect(output).toContainText('79');
   expect(await page.locator('.output-body').evaluate(element => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1);
@@ -74,9 +75,11 @@ test('contents open as an accessible mobile dialog; input, errors and Turtle rem
   await input.press('Enter');
   await expect(page.getByTestId('stdout')).toContainText('Cześć Ania');
   const editor = page.getByRole('textbox', { name: 'Edytor kodu Python' });
-  await editor.fill('raise ValueError("sprawdź")');
-  await run.click();
+  await editor.fill('# długa treść programu\n'.repeat(50) + 'raise ValueError("sprawdź")');
+  await editor.press('Control+Home');
+  await editor.press('Control+Enter');
   await expect(page.getByTestId('python-error')).toContainText('ValueError');
+  await expect(page.getByRole('heading', { name: 'Konsola', exact: true })).toBeInViewport({ ratio: 1 });
   await next.click();
   await expect(page.getByRole('heading', { name: 'Narysuj kwadrat', exact: true })).toBeVisible();
   await expect(page.locator('.turtle-panel')).toBeVisible();

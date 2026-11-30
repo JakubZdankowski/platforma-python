@@ -127,7 +127,7 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
     if (nextLesson && onSelectLesson) return await navigateSafely(() => onSelectLesson(nextLesson.id), true) ? 'next' : false;
     return await navigateSafely(() => true, true) ? 'end' : false;
   }
-  const output = <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} />;
+  const output = <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} autoReveal={notebook} />;
 
   if (notebook) return <NotebookPage messages={t} exercise={exercise} exercises={exercises} exerciseIndex={exerciseIndex}
     lessonTitle={lessonTitle} backLink={backLink} warning={stageSaveFailed ? t.stagesSaveFailed : warning ?? (instruction.invalid ? t.stagesInvalid : undefined)} busy={busy} readOnly={readOnly}

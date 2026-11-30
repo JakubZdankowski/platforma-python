@@ -14,10 +14,20 @@ interface Props {
   drawing?: boolean;
   input?: InputRequest | null;
   onSubmitInput?: (requestId: number, value: string) => boolean;
+  autoReveal?: boolean;
 }
 
-export function OutputPanel({ messages: t, locale, status, result, stdout, stderr, truncated, drawing = false, input, onSubmitInput }: Props) {
+export function OutputPanel({ messages: t, locale, status, result, stdout, stderr, truncated, drawing = false, input, onSubmitInput, autoReveal = false }: Props) {
+  const panel = useRef<HTMLElement>(null);
   const outputBody = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!autoReveal || (status !== 'loading' && status !== 'running' && !result)) return;
+    const frame = requestAnimationFrame(() => panel.current?.scrollIntoView({
+      block: 'start', inline: 'nearest',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [autoReveal, status, result]);
   useEffect(() => {
     if (input && outputBody.current) outputBody.current.scrollTop = outputBody.current.scrollHeight;
   }, [input?.requestId]);
@@ -34,7 +44,7 @@ export function OutputPanel({ messages: t, locale, status, result, stdout, stder
   const hasError = result?.outcome === 'python-error' || result?.outcome === 'runtime-error' || result?.outcome === 'timeout';
 
   return (
-    <section className="output-panel" aria-labelledby="console-title">
+    <section ref={panel} className="output-panel" aria-labelledby="console-title">
       <div className="panel-heading output-heading">
         <h2 id="console-title">{t.console}</h2>
         {result && <span className="execution-time">{new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(result.durationMs)} ms</span>}
