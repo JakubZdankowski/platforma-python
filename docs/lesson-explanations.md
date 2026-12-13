@@ -69,11 +69,10 @@ jest częścią tej samej transakcji co treść i publikacja, także przy wysła
 nauczyciela do zatwierdzenia. Starszy klient, który nie przekazuje typu, zachowuje
 go w istniejącym rekordzie. Nowy importer rozpoznaje typ jawnie z pliku.
 
-Przy przyszłym wdrożeniu zastosować najpierw migracje, następnie aplikację, dopiero
+Przy wdrożeniu zastosować najpierw migracje, następnie aplikację, dopiero
 potem dodawać wyjaśnienia. Wycofanie do starszej aplikacji wymaga ukrycia nowych
 wyjaśnień, ponieważ starszy widok nie rozpoznaje tego typu. Nie usuwać elementów ani
-nie odtwarzać ich z nowymi UUID. Migracja nie jest obecnie zastosowana na produkcji;
-gałąź nadal czeka na odbiór i merge.
+nie odtwarzać ich z nowymi UUID.
 
 ## Lokalny przykład
 

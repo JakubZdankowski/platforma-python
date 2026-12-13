@@ -6,8 +6,8 @@ Zaakceptowany wariant 2: ćwiczenie zachowuje swój UUID i jeden rekord pracy uc
 Etapy zmieniają wyłącznie fragment instrukcji. Kod, historia edycji, konsola, rysunek
 i ukończenie są wspólne dla całego ćwiczenia. Zmiana ćwiczenia otwiera jego osobny program.
 
-Implementacja jest na `codex/shared-instruction-stages`. Nie została zmergowana ani
-opublikowana. Prototyp referencyjny: commit `9b5ec33`, gałąź `codex/prototype-shared-steps`.
+Implementacja powstała na `codex/shared-instruction-stages`. Prototyp referencyjny:
+commit `9b5ec33`, gałąź `codex/prototype-shared-steps`.
 
 ## Format
 
@@ -83,16 +83,18 @@ przewijanie do aktywnej odpowiedzi, a ograniczenie animacji w systemie wyłącza
 ## Przygotowanie istniejących materiałów
 
 ```powershell
-pnpm content:prepare-stages
+pnpm content:prepare-stages course/production-backups/<wdrozenie>/materials.before.local.json
 ```
 
-Polecenie czyta prywatną kopię `course/shared-steps-demo/materials.local.json` i zapisuje
-wyniki do ignorowanego `course/shared-stages/`: 6 plików `.md`, manifest oraz
-`apply.local.sql` i `rollback.local.sql`. Nie łączy się z bazą.
+Polecenie czyta wskazaną, świeżą prywatną kopię materiałów i zapisuje wyniki do
+ignorowanego `course/shared-stages/`: jeden plik `.md` na lekcję, manifest oraz
+`apply.local.sql` i `rollback.local.sql`. Nie łączy się z bazą. Bez argumentu używa
+historycznej kopii demo `course/shared-steps-demo/materials.local.json`.
 
 Konwersja rozpoznaje istniejące „Krok/Etap” tylko przy jednorazowej adaptacji starego
 tekstu; zapisany format i aplikacja korzystają już wyłącznie z jawnych markerów.
-Zachowane pozostają 29 ćwiczeń i ich klucze. Pięć projektów ma 3, 4, 3, 5 i 8 etapów.
+W historycznej kopii demo zachowane pozostają 29 ćwiczeń i ich klucze.
+Pięć projektów ma 3, 4, 3, 5 i 8 etapów.
 Dwa ostatnie bloki kodu zostają domknięte; projekt „Nowe ćwiczenie” otrzymuje opisowy
 tytuł. Podpowiedzi i przykłady pozostają przy właściwych etapach.
 
@@ -143,16 +145,16 @@ widoku ucznia, w tym panel lekcji, przejścia do kolejnej lekcji i ukończenie n
 projektu. Nie jest to wynik pełnego zestawu wszystkich
 historycznych testów E2E ani sprawdzenie rzeczywistych prac na produkcji.
 
-## Kolejność przyszłego wdrożenia — po odbiorze
+## Kolejność wdrożenia
 
-1. Potwierdzić działanie gałęzi i uzyskać zgodę na merge. Publikacja pozostaje osobnym
-   krokiem; aktualnie nic nie zmienia opublikowanej aplikacji.
+1. Potwierdzić działanie gałęzi i uzyskać zgodę na merge i publikację.
 2. Przygotować prywatny backup bazy obejmujący materiały, przypisania i `student_work`.
    Odświeżyć kopię treści odczytem administracyjnym, wygenerować pliki i przejrzeć diff.
    Do sprawdzeń nie logować się kontami uczniów ani aktywnych nauczycieli.
 3. Sprawdzić historię migracji. Wymagane są funkcje stabilnych kluczy z migracji
-   `20261129120000_notebook_lessons.sql` oraz nowe ukrywanie pominiętych ćwiczeń.
-   Migracje nie przepisują prac uczniów.
+   `20261129120000_notebook_lessons.sql`, ukrywanie pominiętych ćwiczeń z
+   `20261130120000_preserve_omitted_exercises.sql` i typy elementów z
+   `20261130150000_lesson_explanations.sql`. Migracje nie przepisują prac uczniów.
 4. Wdrożyć zgodną wstecznie aplikację, sprawdzić dotychczasowe linki i autosave na
    osobnym koncie kontrolnym. Stare materiały bez markerów nadal wyświetlają się w całości.
 5. Wykonać przejrzaną transakcję `apply.local.sql`. Nie zastępować lekcji nowymi
