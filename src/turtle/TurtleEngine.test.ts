@@ -12,6 +12,28 @@ const line = (x1: number, y1: number, x2: number, y2: number, color = 'black', w
   ({ kind: 'line', x1, y1, x2, y2, color, width });
 
 describe('TurtleEngine', () => {
+  it('preserves every turtle’s position during previews and computes movement cost for the right turtle', () => {
+    const engine = new TurtleEngine();
+    engine.applyAll([
+      { type: 'create', turtleId: 1, shape: 'turtle', visible: true },
+      { type: 'create', turtleId: 2, shape: 'square', visible: false },
+      { type: 'penup', turtleId: 1 }, { type: 'goto', turtleId: 1, x: 100, y: 0 },
+      { type: 'pendown', turtleId: 1 }, { type: 'begin_fill', turtleId: 1 },
+    ]);
+    const command: TurtleCommand = { type: 'goto', turtleId: 1, x: 100, y: 100 };
+    expect(engine.cost(command)).toBe(100);
+    expect(engine.cost({ ...command, turtleId: 2 })).toBeCloseTo(Math.hypot(100, 100));
+    expect(engine.preview(command, 0.5).turtles).toMatchObject([
+      { id: 1, state: { x: 100, y: 50 } }, { id: 2, state: { x: 0, y: 0 } },
+    ]);
+    expect(engine.snapshot().turtles[0]!.state.y).toBe(0);
+    engine.apply(command);
+    engine.apply({ type: 'end_fill', turtleId: 1 });
+    expect(engine.snapshot().segments[0]).toMatchObject({ kind: 'fill', path: [{ kind: 'line', y2: 100 }] });
+    engine.reset();
+    expect(engine.snapshot()).toMatchObject({ background: 'white', turtles: [], segments: [] });
+  });
+
   it('starts in the centre facing east with the pen down', () => {
     expect(new TurtleEngine().snapshot()).toMatchObject({ state: INITIAL_TURTLE_STATE, segments: [], truncated: false });
   });

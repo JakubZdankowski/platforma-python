@@ -13,6 +13,14 @@ const isColor = (value: unknown): value is string => typeof value === 'string'
 /** Rebuilds commands field by field: anything the Python program emits is untrusted. */
 function toCommand(fields: Fields): TurtleCommand | null {
   switch (fields.type) {
+    case 'create':
+      return typeof fields.shape === 'string' && Object.hasOwn(TURTLE_SHAPES, fields.shape) && typeof fields.visible === 'boolean'
+        ? { type: 'create', shape: fields.shape as TurtleShape, visible: fields.visible } : null;
+    case 'bgcolor':
+      return isColor(fields.color) && fields.color !== '' ? { type: 'bgcolor', color: fields.color } : null;
+    case 'speed':
+      return isNumber(fields.speed) && Number.isInteger(fields.speed) && fields.speed >= 0 && fields.speed <= 10
+        ? { type: 'speed', speed: fields.speed } : null;
     case 'forward':
     case 'backward':
       return hasNumbers(fields, 'distance') ? { type: fields.type, distance: fields.distance as number } : null;
@@ -41,12 +49,21 @@ function toCommand(fields: Fields): TurtleCommand | null {
         && (fields.stretchLength as number) > 0 && (fields.outline as number) >= 0
         ? { type: 'shapesize', stretchWidth: fields.stretchWidth as number, stretchLength: fields.stretchLength as number, outline: fields.outline as number } : null;
     case 'penup':
+    case 'begin_fill':
+    case 'end_fill':
     case 'pendown':
     case 'home':
     case 'clear':
     case 'hideturtle':
     case 'showturtle':
       return { type: fields.type };
+    case 'dot':
+      return isNumber(fields.size) && fields.size >= 0 && isColor(fields.color) ? { type: 'dot', size: fields.size, color: fields.color } : null;
+    case 'write':
+      return typeof fields.text === 'string' && fields.text.length <= 65536 && typeof fields.family === 'string' && fields.family.length <= 200
+        && isNumber(fields.size) && fields.size > 0 && typeof fields.bold === 'boolean' && typeof fields.italic === 'boolean'
+        && (fields.align === 'left' || fields.align === 'center' || fields.align === 'right')
+        ? { type: 'write', text: fields.text, family: fields.family, size: fields.size, bold: fields.bold, italic: fields.italic, align: fields.align } : null;
     default:
       return null;
   }
@@ -62,7 +79,14 @@ export function parseTurtleMessage(json: string): TurtleCommand | 'truncated' | 
   }
   if (typeof data !== 'object' || data === null || Array.isArray(data)) return null;
   const fields = data as Fields;
-  return fields.type === 'truncated' ? 'truncated' : toCommand(fields);
+  if (fields.type === 'truncated') return 'truncated';
+  const command = toCommand(fields);
+  if (!command) return null;
+  const id = fields.turtleId;
+  if (id !== undefined && (!Number.isSafeInteger(id) || (id as number) < 0 || (id as number) > 50_000)) return null;
+  if (command.type === 'create' && (id === undefined || id === 0)) return null;
+  if (command.type === 'bgcolor' && id !== undefined) return null;
+  return id === undefined ? command : { ...command, turtleId: id as number };
 }
 
 /** Groups commands into messages: every 500 commands or ~40 ms, like console output. */

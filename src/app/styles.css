@@ -125,8 +125,6 @@ body.is-resizing { cursor: col-resize; user-select: none; }
 .output-column .output-panel { flex: 1; min-height: 120px; }
 .turtle-panel { flex: 0 1 auto; }
 .turtle-controls { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); flex-wrap: wrap; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
-.turtle-speed { display: flex; align-items: center; gap: var(--space-2); font-size: var(--font-meta); color: var(--text-muted); min-width: 0; }
-.turtle-speed input { width: 104px; accent-color: var(--accent); }
 .turtle-skip { border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface-raised); color: var(--text); padding: var(--space-1) var(--space-2); font-size: var(--font-meta); }
 .turtle-skip:hover:not(:disabled) { background: var(--surface-hover); }
 .turtle-stage { padding: var(--space-3); background: #e4edf7; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }

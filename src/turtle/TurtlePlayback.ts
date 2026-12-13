@@ -1,6 +1,6 @@
 import type { ExecutionResult, OutputStream, InputRequest } from '../runtime/protocol';
 import { TurtleAnimator } from './TurtleAnimator';
-import { TURTLE_SPEED_DEFAULT, type TurtleCommand, type TurtleDrawing } from './turtleTypes';
+import { type TurtleCommand, type TurtleDrawing } from './turtleTypes';
 
 export interface PlaybackView {
   drawing: TurtleDrawing;
@@ -43,7 +43,6 @@ export class TurtlePlayback {
   private stdout = '';
   private stderr = '';
   private outputTruncated = false;
-  private speed = TURTLE_SPEED_DEFAULT;
   private instant = false;
   private frame?: number;
   private lastTime?: number;
@@ -69,10 +68,6 @@ export class TurtlePlayback {
       outputTruncated: this.outputTruncated,
       animating: this.animating,
     };
-  }
-
-  setSpeed(speed: number): void {
-    this.speed = speed;
   }
 
   /** Clears everything for a new run or another exercise. */
@@ -143,6 +138,7 @@ export class TurtlePlayback {
 
   private update(): void {
     if (this.instant) this.animator.finishAll();
+    else this.animator.advance(0);
     this.revealOutput();
     this.emit();
     if (this.animator.idle) {
@@ -157,7 +153,7 @@ export class TurtlePlayback {
     this.frame = undefined;
     const elapsed = this.lastTime === undefined ? 0 : Math.min(time - this.lastTime, MAX_FRAME_MS);
     this.lastTime = time;
-    this.animator.advance(elapsed, this.speed);
+    this.animator.advance(elapsed);
     this.update();
   };
 

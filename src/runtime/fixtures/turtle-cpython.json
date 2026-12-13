@@ -20,7 +20,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -42,7 +43,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -64,7 +66,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -111,7 +114,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -158,7 +162,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -217,7 +222,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -276,7 +282,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -323,7 +330,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -370,7 +378,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -423,7 +432,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -494,7 +504,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -523,7 +534,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -558,7 +570,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -580,7 +593,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -609,7 +623,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -631,7 +646,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": null
     },
@@ -653,7 +669,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -711,7 +728,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -752,7 +770,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -781,7 +800,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -821,7 +841,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -853,7 +874,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -934,7 +956,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -973,7 +996,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         5.0,
@@ -1023,7 +1047,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -1077,7 +1102,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         false,
@@ -1104,7 +1130,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "classic",
@@ -1126,6 +1153,181 @@
       ]
     },
     {
+      "name": "speed aliases",
+      "code": "speed(\"slow\")\nobservations=[speed()]\nspeed(\"normal\")\nobservations += [speed()]\nspeed(\"fast\")\nobservations += [speed()]\nspeed(\"fastest\")\nobservations += [speed()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        3,
+        6,
+        10,
+        0
+      ]
+    },
+    {
+      "name": "numeric speed normalization",
+      "code": "observations=[]\nfor value in [2.6,-1,11,0.5,10.4]:\n    speed(value)\n    observations.append(speed())",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        3,
+        0,
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "name": "fill lifecycle",
+      "code": "observations=[filling()]\nbegin_fill()\nobservations += [filling()]\nforward(20)\nleft(90)\nforward(20)\nend_fill()\nobservations += [filling()]",
+      "position": [
+        20.0,
+        20.0
+      ],
+      "heading": 90.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        false,
+        true,
+        false
+      ]
+    },
+    {
+      "name": "fill clear and restart",
+      "code": "begin_fill()\nforward(20)\nbegin_fill()\nobservations=[filling()]\nclear()\nobservations += [filling()]\nend_fill()\nobservations += [filling()]",
+      "position": [
+        20.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        true,
+        false,
+        false
+      ]
+    },
+    {
+      "name": "dot preserves state",
+      "code": "penup()\npencolor(\"blue\")\npensize(8)\ndot()\ndot(\"red\")\ndot(20,\"green\")\nobservations=[pos(),heading(),pensize(),pencolor(),isdown()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": null,
+      "state": {
+        "penDown": false,
+        "penColor": "blue",
+        "penWidth": 8,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        [
+          0.0,
+          0.0
+        ],
+        0.0,
+        8,
+        "blue",
+        false
+      ]
+    },
+    {
+      "name": "write preserves state",
+      "code": "goto(30,40)\nsetheading(90)\nwrite(\"Python\",align=\"center\",font=(\"Arial\",16,\"bold italic\"))\nobservations=[pos(),heading(),pensize(),pencolor(),isdown()]",
+      "position": [
+        30,
+        40
+      ],
+      "heading": 90.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1,
+        "filling": false
+      },
+      "observations": [
+        [
+          30,
+          40
+        ],
+        90.0,
+        1,
+        "black",
+        true
+      ]
+    },
+    {
       "name": "separate outline and fill",
       "code": "color(\"red\",\"yellow\")\npencolor(\"black\")\nfillcolor(\"blue\")\npensize(6)\nshape(\"turtle\")\nshapesize(2,3,4)\nforward(20)\nclear()\nobservations = [color(), fillcolor(), pencolor(), shape(), shapesize(), pensize()]",
       "position": [
@@ -1143,7 +1345,8 @@
         "shape": "turtle",
         "stretchWidth": 2,
         "stretchLength": 3,
-        "shapeOutline": 4
+        "shapeOutline": 4,
+        "filling": false
       },
       "observations": [
         [
@@ -1179,7 +1382,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -1218,7 +1422,8 @@
         "shape": "classic",
         "stretchWidth": 4,
         "stretchLength": 4,
-        "shapeOutline": 5
+        "shapeOutline": 5,
+        "filling": false
       },
       "observations": [
         [
@@ -1261,7 +1466,8 @@
         "shape": "classic",
         "stretchWidth": 1.0,
         "stretchLength": 1.0,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         [
@@ -1292,7 +1498,8 @@
         "shape": "square",
         "stretchWidth": 2,
         "stretchLength": 3,
-        "shapeOutline": 4
+        "shapeOutline": 4,
+        "filling": false
       },
       "observations": [
         [
@@ -1325,7 +1532,8 @@
         "shape": "classic",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "classic",
@@ -1354,7 +1562,8 @@
         "shape": "arrow",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "arrow",
@@ -1383,7 +1592,8 @@
         "shape": "turtle",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "turtle",
@@ -1412,7 +1622,8 @@
         "shape": "circle",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "circle",
@@ -1441,7 +1652,8 @@
         "shape": "square",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "square",
@@ -1470,7 +1682,8 @@
         "shape": "triangle",
         "stretchWidth": 2,
         "stretchLength": 2,
-        "shapeOutline": 1
+        "shapeOutline": 1,
+        "filling": false
       },
       "observations": [
         "triangle",
@@ -1478,6 +1691,90 @@
           2,
           2,
           1
+        ]
+      ]
+    }
+  ],
+  "multiCases": [
+    {
+      "name": "shared background",
+      "code": "observations=[bgcolor()]\nbgcolor(\"lightblue\")\na=Turtle(visible=False)\na.forward(20)\na.clear()\nobservations += [bgcolor(),a.pos(),a.isvisible()]",
+      "observations": [
+        "white",
+        "lightblue",
+        [
+          20.0,
+          0.0
+        ],
+        false
+      ]
+    },
+    {
+      "name": "independent turtles and target coordinates",
+      "code": "a=Turtle(shape=\"turtle\")\nb=Turtle(shape=\"square\",visible=False)\na.color(\"red\",\"yellow\")\na.width(4)\na.speed(0)\na.fd(30)\nb.color(\"blue\")\nb.speed(1)\nb.lt(90)\nb.sety(40)\nb.pu()\nb.setx(30)\nforward(10)\nobservations=[a.pos(),b.pos(),pos(),a.heading(),b.heading(),heading(),a.color(),b.color(),color(),a.width(),b.width(),a.isdown(),b.isdown(),a.speed(),b.speed(),a.distance(b),a.towards(b),a.shape(),b.isvisible()]",
+      "observations": [
+        [
+          30.0,
+          0.0
+        ],
+        [
+          30,
+          40
+        ],
+        [
+          10.0,
+          0.0
+        ],
+        0.0,
+        90.0,
+        0.0,
+        [
+          "red",
+          "yellow"
+        ],
+        [
+          "blue",
+          "blue"
+        ],
+        [
+          "black",
+          "black"
+        ],
+        4,
+        1,
+        true,
+        false,
+        0,
+        1,
+        40.0,
+        90.0,
+        "turtle",
+        false
+      ]
+    },
+    {
+      "name": "independent fills and clear",
+      "code": "a=Turtle()\nb=Turtle()\na.begin_fill()\na.fd(20)\nb.begin_fill()\nb.lt(90)\nb.fd(30)\na.clear()\nobservations=[a.filling(),b.filling(),a.pos(),b.pos()]\na.dot(10,\"yellow\")\nb.rt(90)\nb.fd(40)\nb.end_fill()\nobservations += [a.filling(),b.filling(),a.pos(),b.pos()]",
+      "observations": [
+        false,
+        true,
+        [
+          20.0,
+          0.0
+        ],
+        [
+          1.83697019872103e-15,
+          30.0
+        ],
+        false,
+        false,
+        [
+          20.0,
+          0.0
+        ],
+        [
+          40.0,
+          30.0
         ]
       ]
     }

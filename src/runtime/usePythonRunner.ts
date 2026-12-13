@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { TurtlePlayback } from '../turtle/TurtlePlayback';
-import { TURTLE_SPEED_DEFAULT } from '../turtle/turtleTypes';
 import { PythonRunner } from './PythonRunner';
 import type { ExecutionResult, RunnerStatus } from './protocol';
 
@@ -11,7 +10,6 @@ export function usePythonRunner() {
   const [status, setStatus] = useState<RunnerStatus>('idle');
   const [view, setView] = useState(() => playback.view());
   const [result, setResult] = useState<ExecutionResult | null>(null);
-  const [turtleSpeed, setTurtleSpeedState] = useState(TURTLE_SPEED_DEFAULT);
   const mounted = useRef(false);
   const busy = useRef(false);
 
@@ -64,15 +62,11 @@ export function usePythonRunner() {
   }, [runner, playback]);
 
   const skipAnimation = useCallback(() => playback.skip(), [playback]);
-  const setTurtleSpeed = useCallback((speed: number) => {
-    setTurtleSpeedState(speed);
-    playback.setSpeed(speed);
-  }, [playback]);
 
   const runnerBusy = status === 'loading' || status === 'running' || status === 'waiting-input';
   return {
     input: view.input, submitInput,
-    run, stop, clear, skipAnimation, setTurtleSpeed, turtleSpeed, status, result,
+    run, stop, clear, skipAnimation, status, result,
     output: { stdout: view.stdout, stderr: view.stderr },
     truncated: view.outputTruncated,
     turtle: view.drawing,

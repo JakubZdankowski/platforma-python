@@ -166,7 +166,7 @@ function Workspace({ exercises, capturedAt }: { exercises: PrototypeExercise[]; 
             </div><CodeEditor key={exercise.id} value={draft.code} onChange={code => updateDraft({ code })} onRun={() => void run()} label={pl.editorLabel} helpId="prototype-editor-help" autoHeight />
               <p id="prototype-editor-help" className="sr-only">{pl.editorHelp}</p>
             </section>
-            {turtle && <div className="notebook-drawing"><TurtlePanel messages={pl} drawing={runner.turtle} speed={runner.turtleSpeed} onSpeedChange={runner.setTurtleSpeed} canSkip={runner.isBusy} onSkip={runner.skipAnimation} /></div>}
+            {turtle && <div className="notebook-drawing"><TurtlePanel messages={pl} drawing={runner.turtle} canSkip={runner.isBusy} onSkip={runner.skipAnimation} /></div>}
             <div className="notebook-output"><OutputPanel messages={pl} locale="pl" status={runner.status} result={runner.result} stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated} drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} /></div>
           </div>
           <footer className="notebook-statusbar"><nav className="notebook-navigation" aria-label="Etapy ćwiczenia">

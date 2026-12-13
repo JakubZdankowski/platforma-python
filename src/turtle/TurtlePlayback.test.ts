@@ -27,15 +27,39 @@ function setup() {
   const playback = new TurtlePlayback(frames);
   let view: PlaybackView = playback.view();
   playback.subscribe((next) => { view = next; });
-  playback.setSpeed(1); // 40 steps per second: 2 steps per 50 ms frame
   playback.reset();
   return { frames, playback, view: () => view };
 }
 
 describe('TurtlePlayback', () => {
+  it('skip overrides later program speed commands and reset restores timed playback', () => {
+    const { playback, view } = setup();
+    playback.addCommands([{ type: 'speed', speed: 1 }, { type: 'forward', distance: 100 }], false);
+    expect(view().animating).toBe(true);
+    playback.skip();
+    playback.addCommands([{ type: 'speed', speed: 1 }, { type: 'forward', distance: 100 }], false);
+    expect(view().drawing.state.x).toBe(200);
+    expect(view().animating).toBe(false);
+    playback.reset();
+    playback.addCommands([{ type: 'forward', distance: 100 }], false);
+    expect(view().animating).toBe(true);
+  });
+
+  it('reveals speed zero drawing and output immediately and resets to default speed', () => {
+    const { frames, playback, view } = setup();
+    playback.addCommands([{ type: 'speed', speed: 0 }, { type: 'forward', distance: 100 }], false);
+    playback.addOutput('stdout', 'instant\n', 2);
+    expect(view()).toMatchObject({ animating: false, stdout: 'instant\n' });
+    expect(view().drawing.state.x).toBe(100);
+    playback.reset();
+    playback.addCommands([{ type: 'forward', distance: 100 }], false);
+    expect(view().animating).toBe(true);
+    frames.run(3);
+    expect(view().drawing.state.x).toBeCloseTo(20.25);
+  });
   it('reveals input after preceding drawing, supports skip and clears it on Stop', () => {
     const { frames, playback, view } = setup();
-    playback.addCommands([{ type: 'forward', distance: 4 }], false);
+    playback.addCommands([{ type: 'forward', distance: 20.25 }], false);
     playback.addOutput('stdout', 'Dane: ', 1);
     playback.requestInput({ requestId: 1, turtleIndex: 1 });
     expect(view().input).toBeNull();
@@ -54,7 +78,7 @@ describe('TurtlePlayback', () => {
   it('shows console output only when the turtle reaches the matching command', () => {
     const { frames, playback, view } = setup();
     playback.addOutput('stdout', 'start\n', 0);
-    playback.addCommands([{ type: 'forward', distance: 4 }], false);
+    playback.addCommands([{ type: 'forward', distance: 20.25 }], false);
     playback.addOutput('stdout', 'po linii\n', 1);
     expect(view()).toMatchObject({ stdout: 'start\n', animating: true });
     frames.run(2);
@@ -67,7 +91,7 @@ describe('TurtlePlayback', () => {
   it('delivers the result after the animation and works without Turtle commands', () => {
     const { frames, playback, view } = setup();
     const deliver = vi.fn();
-    playback.addCommands([{ type: 'forward', distance: 4 }], false);
+    playback.addCommands([{ type: 'forward', distance: 20.25 }], false);
     playback.finish(success, deliver);
     expect(deliver).not.toHaveBeenCalled();
     frames.run(4);
@@ -116,6 +140,6 @@ describe('TurtlePlayback', () => {
     frames.run(1);
     frames.time += 10_000;
     frames.run(1);
-    expect(view().drawing.state.x).toBeLessThanOrEqual(4);
+    expect(view().drawing.state.x).toBeLessThanOrEqual(20.25);
   });
 });

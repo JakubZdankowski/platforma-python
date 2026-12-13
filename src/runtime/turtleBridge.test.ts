@@ -12,6 +12,11 @@ describe('parseTurtleMessage', () => {
       { type: 'color', color: 'red', fillColor: 'green' }, { type: 'pencolor', color: 'black' },
       { type: 'fillcolor', color: '' }, { type: 'shape', shape: 'turtle' },
       { type: 'shapesize', stretchWidth: 2, stretchLength: 3, outline: 4 },
+      { type:'begin_fill' }, {type:'end_fill'}, {type:'dot',size:10,color:'red'},
+      {type:'write',text:'Żółw',align:'center',family:'Arial',size:16,bold:true,italic:false},
+      {type:'speed',speed:0}, {type:'speed',speed:10},
+      { type: 'create', turtleId: 1, shape: 'turtle', visible: true },
+      { type: 'forward', turtleId: 2, distance: 20 }, { type: 'bgcolor', color: '#123456' },
       { type: 'penup' }, { type: 'pendown' }, { type: 'home' }, { type: 'clear' }, { type: 'hideturtle' }, { type: 'showturtle' },
     ];
     expect(commands.map((command) => parseTurtleMessage(JSON.stringify(command)))).toEqual(commands);
@@ -26,6 +31,14 @@ describe('parseTurtleMessage', () => {
       { type: 'shapesize', stretchWidth: 0, stretchLength: 2, outline: 1 },
       { type: 'shapesize', stretchWidth: 2, stretchLength: 3, outline: -1 },
       { type: 'shapesize', stretchWidth: 2, stretchLength: '3', outline: 1 },
+      {type:'dot',size:-1,color:'red'}, {type:'write',text:'x',align:'bad',family:'Arial',size:16,bold:false,italic:false},
+      {type:'speed',speed:11}, {type:'speed',speed:-1}, {type:'speed',speed:1.5}, {type:'speed',speed:'fast'},
+      { type: 'create', shape: 'turtle', visible: true },
+      { type: 'create', turtleId: 0, shape: 'turtle', visible: true },
+      { type: 'create', turtleId: 1, shape: 'invalid', visible: true },
+      { type: 'create', turtleId: 1, shape: 'turtle', visible: 'yes' },
+      ...[-1, 1.5, '1', null, 50_001].map(turtleId => ({ type: 'forward', turtleId, distance: 10 })),
+      { type: 'bgcolor', color: '' }, { type: 'bgcolor', color: 'red', turtleId: 1 },
     ];
     for (const message of invalid) expect(parseTurtleMessage(JSON.stringify(message))).toBeNull();
     expect(parseTurtleMessage('not json')).toBeNull();

@@ -151,7 +151,7 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
       </Suspense>
       <p id="editor-help" className="sr-only">{t.editorHelp}</p>
     </section>}
-    drawing={turtleEnabled ? <TurtlePanel messages={t} drawing={runner.turtle} speed={runner.turtleSpeed} onSpeedChange={runner.setTurtleSpeed} canSkip={runner.isBusy} onSkip={runner.skipAnimation} /> : undefined}
+    drawing={turtleEnabled ? <TurtlePanel messages={t} drawing={runner.turtle} canSkip={runner.isBusy} onSkip={runner.skipAnimation} /> : undefined}
     output={output} />;
 
   return (
@@ -226,8 +226,6 @@ export function ExercisePage({ messages: t, locale, exercise, exercises, exercis
           {turtleEnabled && <TurtlePanel
             messages={t}
             drawing={runner.turtle}
-            speed={runner.turtleSpeed}
-            onSpeedChange={runner.setTurtleSpeed}
             canSkip={runner.isBusy}
             onSkip={runner.skipAnimation}
           />}

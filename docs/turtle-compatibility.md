@@ -4,7 +4,7 @@ Stan sprawdzenia: 13 grudnia 2026. Kod aplikacji: commit `3820e88`.
 Punkt odniesienia wykonawczego: lokalny CPython 3.13.9, Tk 8.6.15. Sprawdzenie natywnego Turtle odbyło się na ukrytym płótnie Tk, bez zmieniania aplikacji.
 Dokumentacja: [Turtle w Pythonie 3.13](https://docs.python.org/3.13/library/turtle.html).
 
-## Aktualizacja po trzech etapach rozbudowy
+## Aktualizacja po sześciu etapach rozbudowy
 
 Pierwszy etap dodał poprawkę `circle(0, extent)`, pary współrzędnych w `goto`, aliasy `setpos` / `setposition`, standardowy argument `setheading(to_angle=...)` oraz wielokąty przez `circle(..., steps=...)`. Starszy argument `setheading(angle=...)` nadal działa. Wtedy moduł eksportował 34 nazwy, a testy Pyodide → most → silnik porównywały 16 przypadków z zapisanymi wynikami CPythona 3.13.9 i Tk 8.6.15. Szczegóły bieżącego interfejsu opisuje [turtle.md](turtle.md).
 
@@ -12,7 +12,13 @@ Drugi etap dodaje stan logiczny po stronie Pythona: `position` / `pos`, `xcor`, 
 
 Trzeci etap dodaje sześć standardowych kształtów przez `shape()`, rozmiar przez `shapesize()` / `turtlesize()`, niezależne `fillcolor()` oraz odczyt i ustawianie pary kolorów przez `color()`. `pencolor()` steruje linią i obrysem, a `fillcolor()` wnętrzem żółwia. Stan domyślny to `classic`, czarny obrys i wnętrze oraz rozmiar `(1,1,1)`. Moduł eksportuje obecnie 51 nazw i jest porównywany z 38 przypadkami CPythona. Testy przeglądarkowe sprawdzają też piksele rzeczywistych kształtów i kolorów.
 
-Poniższe tabele i wyniki audytu opisują stan bazowy z commita `3820e88`, przed rozbudową. Wypełnienia, tekst, wiele żółwi i zdarzenia pozostają kolejnymi etapami.
+Czwarty etap dodaje `begin_fill()`, `end_fill()`, `filling()`, `dot()` i `write()`. Wypełnienia obsługują linie i łuki, są rysowane pod obrysem dopiero po zakończeniu ścieżki. Punkty i napisy nie przesuwają żółwia. `write(move=True)` pozostaje jawnie nieobsługiwane, a wygląd fontów zależy od przeglądarki. Moduł ma 56 eksportowanych nazw i 42 wzorce porównawcze CPythona.
+
+Piąty etap dodaje rzeczywiste `speed()`: polecenia tempa w kolejce rysowania, tryb 0 bez animacji oraz standardowe nazwy prędkości. Tempo jest sterowane wyłącznie kodem Pythona i zaczyna się od 5 przy każdym uruchomieniu. Odczyt w Pythonie pozostaje logicznym stanem programu. „Pomiń animację” ma pierwszeństwo do końca danego uruchomienia. Zestaw wzorców CPythona obejmuje teraz 44 przypadki.
+
+Szósty etap dodaje wspólne `bgcolor()` oraz niezależne obiekty `Turtle(shape="classic", *, visible=True)`. Każdy żółw ma własny stan, wygląd, wypełnienie, rysunki i tempo. Funkcje modułu sterują osobnym domyślnym żółwiem; `clear()` usuwa tylko rysunki adresowanego żółwia. Kolejka odtwarza polecenia w kolejności programu. Wspólny limit obejmuje tworzenie żółwi i zmianę tła. Moduł eksportuje 58 nazw, a wzorce CPythona obejmują 47 przypadków. Nie dodano `Screen`, zdarzeń ani innych rozszerzeń z wcześniejszej listy.
+
+Poniższe tabele i wyniki audytu opisują stan bazowy z commita `3820e88`, przed rozbudową. Aktualny zakres opisują etapy powyżej oraz [turtle.md](turtle.md).
 
 ## Wniosek
 
@@ -92,4 +98,4 @@ Pełna zgodność z Tk nie jest potrzebna do podstawowych lekcji. Największą k
 - 6 porównań geometrii z lokalnym Turtle — 5 zgodnych, 1 rozbieżność (`circle(0,90)`).
 - 11 testów przeglądarkowych (`tests/turtle.spec.ts`, Chrome) — przeszły. Sprawdzają m.in. obraz na canvasie, importy, animację, czyszczenie, przerwanie, konsolę, `input()` i układ na różnych ekranach.
 
-Sam audyt nie zmieniał modułu. Późniejsze zmiany trzech etapów opisano na początku dokumentu.
+Sam audyt nie zmieniał modułu. Późniejsze zmiany sześciu etapów opisano na początku dokumentu.

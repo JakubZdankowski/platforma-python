@@ -40,8 +40,8 @@ export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, e
       <p id="live-editor-help" className="sr-only">{editable ? 'Edytujesz kod ucznia. Zmiany zapisują się automatycznie. Po zakończeniu oddaj edycję uczniowi.' : t.readOnlyHelp}</p>
     </div>
     <div className="live-preview-output">
-      {turtleEnabled && <TurtlePanel messages={t} drawing={runner.turtle} speed={runner.turtleSpeed}
-        onSpeedChange={runner.setTurtleSpeed} canSkip={runner.isBusy} onSkip={runner.skipAnimation} />}
+      {turtleEnabled && <TurtlePanel messages={t} drawing={runner.turtle}
+        canSkip={runner.isBusy} onSkip={runner.skipAnimation} />}
       <OutputPanel messages={t} locale={locale} status={runner.status} result={runner.result}
         stdout={runner.output.stdout} stderr={runner.output.stderr} truncated={runner.truncated}
         drawing={runner.drawing} input={runner.input} onSubmitInput={runner.submitInput} />

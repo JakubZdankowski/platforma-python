@@ -12,9 +12,10 @@ beforeAll(async () => {
   python.globals.set('_turtle_source', turtleSource);
 }, 30_000);
 
-function commands(code: string, limit = 50_000): ReturnType<typeof parseTurtleMessage>[] {
+function commands(code: string, limit = 50_000, initialSpeed = 5): ReturnType<typeof parseTurtleMessage>[] {
   python.globals.set('_code', code);
   python.globals.set('_limit', limit);
+  python.globals.set('_initial_speed', initialSpeed);
   return JSON.parse(python.runPython(`
 import json, sys, types
 module = types.ModuleType('turtle')
@@ -25,11 +26,11 @@ def read_state():
     return dict(x=module.xcor(), y=module.ycor(), heading=module.heading(), penColor=module.pencolor(),
                 penWidth=module.pensize(), penDown=module.isdown(), visible=module.isvisible(),
                 fillColor=module.fillcolor(), shape=module.shape(), stretchWidth=module.shapesize()[0],
-                stretchLength=module.shapesize()[1], shapeOutline=module.shapesize()[2])
+                stretchLength=module.shapesize()[1], shapeOutline=module.shapesize()[2], filling=module.filling())
 def send(message):
     messages.append(message)
     checkpoints.append(read_state())
-module._configure(send, _limit)
+module._configure(send, _limit, _initial_speed)
 sys.modules['turtle'] = module
 namespace = {name: getattr(module, name) for name in module.__all__}
 exec(_code, namespace)
@@ -60,6 +61,141 @@ function expectCompatible(actual: unknown, expected: unknown) {
 }
 
 describe('Python Turtle state', () => {
+  it.each(fixtures.multiCases)('matches native Turtle scene observations: $name', fixture => {
+    drawing(fixture.code);
+    expectCompatible(observed(), fixture.observations);
+  });
+
+  it('keeps object turtles and the implicit turtle independent, including aliases and turtle targets', () => {
+    const result = drawing(`
+import turtle
+a = Turtle(shape="turtle")
+b = turtle.Turtle(shape="square", visible=False)
+a.color("red", "yellow")
+a.width(4)
+a.speed(0)
+a.fd(30)
+b.color("blue")
+b.speed(1)
+b.lt(90)
+b.sety(40)
+b.pu()
+b.setx(30)
+forward(10)
+observations = [a.pos(), b.pos(), pos(), a.heading(), b.heading(), heading(),
+                a.color(), b.color(), color(), a.width(), b.width(), a.isdown(), b.isdown(),
+                a.speed(), b.speed(), speed(), a.distance(b), a.towards(b), a.shape(), b.isvisible()]
+`);
+    expect(observed()).toEqual([[30, 0], [30, 40], [10, 0], 0, 90, 0,
+      ['red', 'yellow'], ['blue', 'blue'], ['black', 'black'], 4, 1, true, false,
+      0, 1, 5, 40, 90, 'turtle', false]);
+    expect(result.turtles).toMatchObject([
+      { id: 0, state: { x: 10, y: 0, penColor: 'black' } },
+      { id: 1, state: { x: 30, y: 0, penColor: 'red', fillColor: 'yellow', shape: 'turtle' } },
+      { id: 2, state: { x: 30, y: 40, penColor: 'blue', penDown: false, visible: false } },
+    ]);
+    expect(result.segments).toMatchObject([
+      { kind: 'line', x2: 30, y2: 0, color: 'red', width: 4 },
+      { kind: 'line', x2: 0, y2: 40, color: 'blue' },
+      { kind: 'line', x2: 10, y2: 0, color: 'black' },
+    ]);
+  });
+
+  it('clears only the addressed turtle while keeping another turtle’s open fill and drawing order', () => {
+    const result = drawing(`
+a = Turtle()
+b = Turtle()
+a.color("black", "red")
+b.color("blue", "green")
+a.begin_fill()
+a.forward(20)
+b.begin_fill()
+b.left(90)
+b.forward(30)
+a.clear()
+assert not a.filling() and b.filling()
+a.dot(10, "yellow")
+b.right(90)
+b.forward(40)
+b.end_fill()
+assert not b.filling()
+`);
+    expect(result.segments).toMatchObject([
+      { kind: 'fill', color: 'green', path: [{ kind: 'line', y2: 30 }, { kind: 'line', x2: 40 }] },
+      { kind: 'line', color: 'blue', y2: 30 },
+      { kind: 'dot', color: 'yellow', x: 20 },
+      { kind: 'line', color: 'blue', x2: 40 },
+    ]);
+    expect(result.turtles.map(turtle => turtle.id)).toEqual([1, 2]);
+    const moduleClear = drawing('a=Turtle()\na.dot(20,"red")\ndot(10,"blue")\nclear()');
+    expect(moduleClear.segments).toMatchObject([{ kind: 'dot', color: 'red' }]);
+  });
+
+  it('sets shared background without creating an implicit cursor, and respects the shared command limit', () => {
+    const result = drawing('assert bgcolor() == "white"\nbgcolor("lightblue")\na=Turtle(visible=False)\na.dot(20,"red")\na.clear()\nobservations=bgcolor()');
+    expect(observed()).toBe('lightblue');
+    expect(result.background).toBe('lightblue');
+    expect(result.turtles).toMatchObject([{ id: 1, state: { visible: false } }]);
+    expect(result.segments).toEqual([]);
+    expect(drawing('bgcolor("#123456")').turtles).toEqual([]);
+    commands('a=Turtle()\na.forward(20)\nbgcolor("red")\na.speed(0)\nb=Turtle("turtle")\nb.forward(10)\nobservations=[a.pos(), a.speed(), b.pos(), bgcolor()]', 2);
+    expect(observed()).toEqual([[20, 0], 5, [0, 0], 'white']);
+    expect(python.runPython('messages.count(\'{"type":"truncated"}\')')).toBe(1);
+    expect(drawing('observations=bgcolor()').background).toBe('white');
+  });
+
+  it.each(['bgcolor("")', 'bgcolor("invalid")', 'bgcolor((1,0,0))', 'Turtle(shape="invalid")'])('rejects invalid scene settings before sending: %s', operation => {
+    expect(() => commands(operation)).toThrow();
+    expect(python.runPython('len(messages)')).toBe(0);
+  });
+
+  it('uses the selected initial speed and emits ordered changes while getters consume no budget', () => {
+    expect(commands('observations=[speed()]\nspeed("fastest")\nobservations += [speed()]\nspeed("slow")\nobservations += [speed()]',50000,7)).toEqual([{type:'speed',speed:0},{type:'speed',speed:3}]);
+    expect(observed()).toEqual([7,0,3]);
+    commands('speed(1)\nspeed(0)\nobservations=speed()',1);
+    expect(observed()).toBe(1);
+  });
+
+  it.each([['2.6',3],['-1',0],['11',0],['0.5',0],['10.4',10],['"fast"',10],['"normal"',6],['"slowest"',1]])('normalizes native speed %s to %s', (value, expected)=>{
+    commands(`speed(${value})\nobservations=speed()`);
+    expect(observed()).toBe(expected);
+  });
+  it('fills only on end_fill and leaves dots and text independent of position and pen state', () => {
+    const result = drawing('color("black","red")\nbegin_fill()\nassert filling()\nforward(100)\nleft(90)\nforward(100)\nfillcolor("blue")\nend_fill()\nassert not filling()\npenup()\ndot(20,"green")\nwrite("Żółw", align="center", font=("Arial",16,"bold italic"))\nobservations=[pos(),heading(),pencolor(),pensize(),isdown()]');
+    expect(observed()).toEqual([[100,100],90,'black',1,false]);
+    expect(result.segments[0]).toMatchObject({ kind: 'fill', color: 'blue' });
+    const fill = result.segments[0]!;
+    if (fill.kind === 'fill') expect(fill.path).toHaveLength(2);
+    expect(result.segments.at(-2)).toMatchObject({ kind: 'dot', size:20, color:'green' });
+    expect(result.segments.at(-1)).toMatchObject({ kind:'text', text:'Żółw', align:'center', bold:true, italic:true });
+  });
+
+  it('tracks lifted-pen paths for filling, cancels fills on clear and supports restarting a fill', () => {
+    const result = drawing('begin_fill()\nforward(100)\nbegin_fill()\npenup()\nleft(90)\nforward(100)\nleft(90)\nforward(100)\nend_fill()');
+    const fill = result.segments[0]!;
+    expect(result.segments).toHaveLength(2);
+    if (fill.kind === 'fill') expect(fill.path).toHaveLength(2); else throw new Error('Missing fill');
+    const cleared = drawing('begin_fill()\nforward(30)\nclear()\nassert not filling()\nend_fill()');
+    expect(cleared.segments).toEqual([]);
+    expect(drawing('dot()\npensize(8)\ndot("red")').segments).toMatchObject([{kind:'dot',size:5,color:'black'},{kind:'dot',size:16,color:'red'}]);
+  });
+
+  it.each(['dot(-1)', 'dot(10,"invalid")', 'write("x",align="bad")', 'write("x",font=("Arial",0,"normal"))', 'write("x",move=True)'])('rejects invalid drawing before emitting: %s', operation => {
+    expect(() => commands(operation)).toThrow();
+    expect(python.runPython('len(messages)')).toBe(0);
+  });
+
+  it('does not finish a fill early on animation preview or exceed the command budget', () => {
+    const engine = new TurtleEngine();
+    engine.apply({type:'begin_fill'});
+    engine.preview({type:'forward',distance:100},0.5);
+    engine.apply({type:'forward',distance:100});
+    engine.apply({type:'end_fill'});
+    const fill = engine.snapshot().segments[0]!;
+    if (fill.kind === 'fill') expect(fill.path).toHaveLength(1);
+    commands('begin_fill()\nforward(100)\nend_fill()\nobservations=filling()',2);
+    expect(observed()).toBe(true);
+  });
   it('reads default appearance without emitting commands', () => {
     expect(commands('observations = [shape(), shapesize(), turtlesize(), color(), fillcolor()]')).toEqual([]);
     expect(observed()).toEqual(['classic', [1, 1, 1], [1, 1, 1], ['black', 'black'], 'black']);

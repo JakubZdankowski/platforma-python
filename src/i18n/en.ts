@@ -61,7 +61,6 @@ export const en = {
   turtleTitle: 'Drawing',
   resizePanels: 'Resize the editor and output (arrow keys, Enter restores)',
   resizeSidebar: 'Resize the sidebar (arrow keys, Enter restores)',
-  turtleSpeed: 'Speed',
   skipAnimation: 'Skip animation',
   turtleDrawing: 'The turtle is drawing…',
   turtleCanvasLabel: 'Turtle drawing',

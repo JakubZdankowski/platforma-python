@@ -1,8 +1,9 @@
-import type { TurtleCommand, TurtleDrawing, TurtleSegment, TurtleState } from './turtleTypes';
+import type { TurtleCommand, TurtleDrawing, TurtleSegment, TurtleState, TurtleStroke } from './turtleTypes';
 
 export const INITIAL_TURTLE_STATE: Readonly<TurtleState> = {
   x: 0, y: 0, heading: 0, penDown: true, penColor: 'black', penWidth: 1, visible: true,
   fillColor: 'black', shape: 'classic', stretchWidth: 1, stretchLength: 1, shapeOutline: 1,
+  filling: false,
 };
 
 /** Turning by this many degrees takes as long as walking one step. */
@@ -30,15 +31,33 @@ function direction(degrees: number): [number, number] {
   return [Math.cos(radians), Math.sin(radians)];
 }
 
+type Fill = Extract<TurtleSegment, { kind: 'fill' }>;
+interface TurtleContext {
+  state: TurtleState;
+  active: boolean;
+  fill: Fill | null;
+  fillPath: TurtleStroke[];
+}
+const newTurtle = (): TurtleContext => ({ state: { ...INITIAL_TURTLE_STATE }, active: false, fill: null, fillPath: [] });
+
 /** Deterministic Turtle state machine. It knows nothing about Python, time or the canvas. */
 export class TurtleEngine {
-  private state: TurtleState = { ...INITIAL_TURTLE_STATE };
+  private turtles = new Map<number, TurtleContext>([[0, newTurtle()]]);
+  private currentId = 0;
+  private background = 'white';
+  private owners = new WeakMap<TurtleSegment, number>();
+  private get current(): TurtleContext { return this.turtles.get(this.currentId)!; }
+  private get state(): TurtleState { return this.current.state; }
+  private set state(state: TurtleState) { this.current.state = state; }
   private segments: TurtleSegment[] = [];
   private revision = 0;
   private truncated = false;
 
   reset(): void {
-    this.state = { ...INITIAL_TURTLE_STATE };
+    this.turtles = new Map([[0, newTurtle()]]);
+    this.currentId = 0;
+    this.background = 'white';
+    this.owners = new WeakMap();
     this.segments = [];
     this.truncated = false;
     this.revision++;
@@ -54,19 +73,69 @@ export class TurtleEngine {
     for (const command of commands) this.apply(command);
   }
 
+  private select(command: TurtleCommand, activate = false): boolean {
+    this.currentId = command.turtleId ?? 0;
+    const turtle = this.turtles.get(this.currentId);
+    if (!turtle) return false;
+    if (activate) turtle.active = true;
+    return true;
+  }
+
+  private append(segment: TurtleSegment): void {
+    this.owners.set(segment, this.currentId);
+    this.segments.push(segment);
+  }
+
   apply(command: TurtleCommand): void {
-    if (command.type === 'clear') this.segments = [];
+    if (command.type === 'bgcolor') { this.background = command.color; this.revision++; return; }
+    if (command.type === 'create') {
+      const id = command.turtleId;
+      if (id === undefined || id === 0 || this.turtles.has(id)) return;
+      const turtle = newTurtle();
+      turtle.active = true;
+      turtle.state.shape = command.shape;
+      turtle.state.visible = command.visible;
+      this.turtles.set(id, turtle);
+      this.revision++;
+      return;
+    }
+    if (!this.select(command, true)) return;
+    const turtle = this.current;
+    if (command.type === 'clear') {
+      this.segments = this.segments.filter(segment => this.owners.get(segment) !== this.currentId);
+      turtle.fill = null; turtle.fillPath = []; this.state.filling = false;
+    }
+    if (command.type === 'begin_fill') {
+      if (!turtle.fill) { turtle.fill = { kind: 'fill', path: [], color: '' }; this.append(turtle.fill); }
+      turtle.fillPath = [];
+      this.state.filling = true;
+    }
+    if (command.type === 'end_fill' && turtle.fill) {
+      turtle.fill.path = turtle.fillPath;
+      turtle.fill.color = this.state.fillColor;
+      turtle.fillPath = []; turtle.fill = null; this.state.filling = false;
+    }
     const segment = this.step(command);
-    if (segment) this.segments.push(segment);
+    if (segment) {
+      if (segment.kind === 'line' || segment.kind === 'arc') {
+        if (this.state.filling) turtle.fillPath.push(segment);
+        if (this.state.penDown) this.append(segment);
+      } else this.append(segment);
+    }
     this.revision++;
   }
 
   snapshot(): TurtleDrawing {
-    return { state: { ...this.state }, segments: this.segments, revision: this.revision, truncated: this.truncated };
+    return {
+      state: { ...this.turtles.get(0)!.state },
+      turtles: [...this.turtles].filter(([, turtle]) => turtle.active).map(([id, turtle]) => ({ id, state: { ...turtle.state } })),
+      background: this.background, segments: this.segments, revision: this.revision, truncated: this.truncated,
+    };
   }
 
   /** How long a command takes to animate, in steps. Pen and visibility changes are instant. */
   cost(command: TurtleCommand): number {
+    if (!this.select(command)) return 0;
     const { state } = this;
     switch (command.type) {
       case 'forward':
@@ -84,12 +153,13 @@ export class TurtleEngine {
 
   /** The drawing as it looks `fraction` of the way through `command`, without changing the engine. */
   preview(command: TurtleCommand, fraction: number): TurtleDrawing {
+    if (!this.select(command, true)) return this.snapshot();
     const partial = this.partial(command, fraction);
     if (!partial) return this.snapshot();
     const saved = this.state;
     this.state = { ...saved };
-    const pending = this.step(partial);
-    const preview: TurtleDrawing = { ...this.snapshot(), pending };
+    const pending = this.step(partial) as TurtleStroke | undefined;
+    const preview: TurtleDrawing = { ...this.snapshot(), pending: saved.penDown ? pending : undefined };
     this.state = saved;
     return preview;
   }
@@ -140,6 +210,10 @@ export class TurtleEngine {
       case 'hideturtle': state.visible = false; return undefined;
       case 'showturtle': state.visible = true; return undefined;
       case 'clear': return undefined;
+      case 'speed': case 'create': case 'bgcolor': return undefined;
+      case 'begin_fill': case 'end_fill': return undefined;
+      case 'dot': return { kind: 'dot', x: state.x, y: state.y, size: command.size, color: command.color };
+      case 'write': return { ...command, kind: 'text', x: state.x, y: state.y, color: state.penColor };
     }
   }
 
@@ -151,7 +225,7 @@ export class TurtleEngine {
   private moveTo(x: number, y: number): TurtleSegment | undefined {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
     const { state } = this;
-    const segment: TurtleSegment | undefined = state.penDown && (x !== state.x || y !== state.y)
+    const segment: TurtleSegment | undefined = (x !== state.x || y !== state.y)
       ? { kind: 'line', x1: state.x, y1: state.y, x2: x, y2: y, color: state.penColor, width: state.penWidth }
       : undefined;
     state.x = x;
@@ -171,7 +245,7 @@ export class TurtleEngine {
     const x = cx + ex * Math.abs(radius);
     const y = cy + ey * Math.abs(radius);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined;
-    const segment: TurtleSegment | undefined = state.penDown && radius !== 0 && sweep !== 0
+    const segment: TurtleSegment | undefined = radius !== 0 && sweep !== 0
       ? { kind: 'arc', cx, cy, radius: Math.abs(radius), startAngle, sweep, color: state.penColor, width: state.penWidth }
       : undefined;
     // A full circle returns exactly to its starting point.
