@@ -26,7 +26,7 @@ export function renderLessonInstructionsHtml(title: string, sections: readonly {
           <h1>{title}</h1>
           {sections.map((section, index) => <section key={index}>
             <h2>{section.title}</h2>
-            <MarkdownInstructions markdown={section.markdown} />
+            <MarkdownInstructions markdown={section.markdown} copyCode={false} />
           </section>)}
         </main>
       </body>

@@ -41,7 +41,7 @@ describe('MarkdownInstructions', () => {
     expect(html).toContain('<table><tbody><tr><td>print()</td><td>Wyświetla tekst</td></tr></tbody></table>');
     expect(html).not.toContain('<thead>');
     expect(html).toContain('<code>&lt;br&gt;</code>');
-    expect(html).toContain('<pre><code class="language-html">&lt;br&gt;');
+    expect(html).toContain('<code class="language-html">&lt;br&gt;');
   });
 
   it('sanitizes raw HTML attributes, protocols and embedded active content', () => {
