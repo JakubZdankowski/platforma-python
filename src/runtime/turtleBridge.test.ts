@@ -9,6 +9,9 @@ describe('parseTurtleMessage', () => {
       { type: 'left', angle: 90 }, { type: 'right', angle: 45.5 }, { type: 'setheading', angle: -90 },
       { type: 'goto', x: 50, y: -70 }, { type: 'circle', radius: -20, extent: 360 },
       { type: 'color', color: 'red' }, { type: 'color', color: '#ff8800' }, { type: 'pensize', width: 3 },
+      { type: 'color', color: 'red', fillColor: 'green' }, { type: 'pencolor', color: 'black' },
+      { type: 'fillcolor', color: '' }, { type: 'shape', shape: 'turtle' },
+      { type: 'shapesize', stretchWidth: 2, stretchLength: 3, outline: 4 },
       { type: 'penup' }, { type: 'pendown' }, { type: 'home' }, { type: 'clear' }, { type: 'hideturtle' }, { type: 'showturtle' },
     ];
     expect(commands.map((command) => parseTurtleMessage(JSON.stringify(command)))).toEqual(commands);
@@ -18,6 +21,11 @@ describe('parseTurtleMessage', () => {
     const invalid = [
       { type: 'forward', distance: '100' }, { type: 'goto', x: 1 }, { type: 'color', color: 'red;background:url(x)' },
       { type: 'pensize', width: -1 }, { type: 'explode' }, null, [], 5,
+      { type: 'shape', shape: '__proto__' }, { type: 'shape', shape: 'toString' },
+      { type: 'color', color: 'red', fillColor: 'blue;url(x)' }, { type: 'fillcolor', color: 5 },
+      { type: 'shapesize', stretchWidth: 0, stretchLength: 2, outline: 1 },
+      { type: 'shapesize', stretchWidth: 2, stretchLength: 3, outline: -1 },
+      { type: 'shapesize', stretchWidth: 2, stretchLength: '3', outline: 1 },
     ];
     for (const message of invalid) expect(parseTurtleMessage(JSON.stringify(message))).toBeNull();
     expect(parseTurtleMessage('not json')).toBeNull();

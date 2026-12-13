@@ -10,20 +10,72 @@ Edukacyjna warstwa zgodności z `turtle` działająca w przeglądarce. Nie jest 
 | `backward(distance)` | idź do tyłu | `back`, `bk` |
 | `left(angle)` | obróć w lewo o kąt w stopniach | `lt` |
 | `right(angle)` | obróć w prawo | `rt` |
-| `goto(x, y)` | przejdź do punktu; rysuje, jeśli pisak jest opuszczony | |
-| `setheading(angle)` | ustaw kierunek: 0 = w prawo, 90 = w górę | `seth` |
-| `circle(radius, extent=360)` | okrąg lub łuk, środek `radius` kroków w lewo; ujemny promień — zgodnie z ruchem wskazówek zegara | |
+| `goto(x, y=None)` | przejdź do punktu; przyjmuje też parę, np. `goto((20, 30))`; rysuje, jeśli pisak jest opuszczony | `setpos`, `setposition` |
+| `setx(x)` / `sety(y)` | zmień jedną współrzędną, zachowując drugą i kierunek; rysuje z opuszczonym pisakiem | |
+| `setheading(to_angle)` | ustaw kierunek: 0 = w prawo, 90 = w górę; zachowano starszy argument nazwany `angle` | `seth` |
+| `circle(radius, extent=None, steps=None)` | okrąg lub łuk; domyślny wycinek to 360°. `steps` rysuje wielokąt wpisany w okrąg. Ujemny promień odwraca kierunek | |
 | `penup()` / `pendown()` | podnieś / opuść pisak | `pu`, `up` / `pd`, `down` |
-| `color(name)` | kolor pisaka: nazwa koloru CSS (np. `"red"`) albo `"#rrggbb"` / `"#rgb"` | `pencolor` |
-| `pensize(width)` | grubość linii | `width` |
+| `color()` / `color(name)` / `color(pen, fill)` | odczytaj parę kolorów, ustaw oba jednym kolorem albo ustaw je osobno | |
+| `pencolor(name)` / `pencolor()` | ustaw lub odczytaj kolor linii i obrysu żółwia | |
+| `fillcolor(name)` / `fillcolor()` | ustaw lub odczytaj kolor wnętrza żółwia | |
+| `shape(name=None)` | wybierz lub odczytaj kształt: `classic`, `arrow`, `turtle`, `circle`, `square`, `triangle` | |
+| `shapesize(stretch_wid=None, stretch_len=None, outline=None)` | ustaw rozciągnięcie w poprzek i wzdłuż kierunku oraz grubość obrysu; bez argumentów zwraca trójkę | `turtlesize` |
+| `pensize(width=None)` | ustaw grubość linii lub odczytaj ją bez argumentu | `width` |
 | `home()` | wróć do `(0, 0)` i ustaw kierunek 0; rysuje, jeśli pisak jest opuszczony | |
 | `clear()` | usuń rysunek, nie przesuwając żółwia | |
 | `hideturtle()` / `showturtle()` | ukryj / pokaż żółwia | `ht` / `st` |
+| `position()` | odczytaj pozycję jako niezmienny wektor `Vec2D`, zgodny z parą `(x, y)` | `pos` |
+| `xcor()` / `ycor()` | odczytaj jedną współrzędną | |
+| `heading()` | odczytaj kierunek w stopniach, w zakresie 0–360 | |
+| `distance(x, y=None)` | odległość od bieżącej pozycji do współrzędnych lub pary | |
+| `towards(x, y=None)` | bezwzględny kierunek do współrzędnych lub pary; nie obraca żółwia | |
+| `isdown()` / `isvisible()` | sprawdź, czy pisak jest opuszczony / żółw jest widoczny | |
 | `speed(...)`, `done()`, `mainloop()` | akceptowane dla zgodności, nic nie robią; tempo ustawia suwak | |
 
 W ćwiczeniach typu `python-turtle` funkcje są dostępne bez importu, jak po `from turtle import *`. Działają także `import turtle` z `turtle.forward(100)` oraz `from turtle import forward`.
 
 Błędne argumenty zgłaszają zwykłe wyjątki Pythona z numerem linii w `main.py`: `TypeError` dla wartości niebędącej liczbą, `ValueError` dla nieskończoności lub ujemnej grubości i `TurtleGraphicsError: bad color string` dla nieznanego koloru.
+
+`steps` wymaga dodatniej liczby całkowitej (bez wartości logicznych). Nieprawidłowy parametr jest odrzucany przed rysowaniem. Jest to świadomie ściślejsza walidacja niż w niektórych brzegowych wywołaniach CPythona. Argumenty można przekazywać pozycyjnie lub nazwami, np. `circle(radius=50, steps=4)` i `setheading(to_angle=90)`.
+
+## Odczyt stanu w programie
+
+Stan logiczny zmienia się przy wydawaniu poleceń, więc można korzystać z niego w pętlach i obliczeniach. Gettery nie czekają na animację i nie zużywają limitu poleceń rysowania:
+
+```python
+setheading(90)
+while ycor() < 100:
+    forward(10)
+
+start = pos()
+setx(50)
+assert start == (0, 100)  # zapisana pozycja nie zmienia się razem z żółwiem
+goto(start)
+print(distance(30, 140))  # 50.0
+```
+
+`position()` zwraca `Vec2D`: można odczytać współrzędne przez indeksy, rozpakować parę, dodać lub odjąć wektory, pomnożyć przez liczbę, wyznaczyć długość przez `abs()` i obrócić przez `rotate()`. `distance()` i `towards()` akceptują również pozycję zapisaną przez `pos()`. `TurtleGraphicsError` można importować i przechwytywać przy błędnym kolorze.
+
+`clear()` zachowuje pozycję, kierunek, ustawienia pisaka i widoczność. `home()` zmienia pozycję i kierunek; zachowuje ustawienia pisaka i widoczność. Każde uruchomienie ćwiczenia zaczyna od nowego stanu.
+
+## Kształt i kolory żółwia
+
+```python
+shape("turtle")
+color("black", "green")  # czarny obrys i linia, zielone wnętrze
+shapesize(2, 3, 2)       # 2× w poprzek, 3× wzdłuż kierunku, obrys 2
+forward(100)
+fillcolor("yellow")      # zmienia wnętrze, zachowuje kolor linii
+print(shape(), shapesize(), color())
+```
+
+Domyślny kształt to `classic`, oba kolory to czarny, a rozmiar i obrys to `(1, 1, 1)`. Wielokąty sześciu kształtów odpowiadają standardowym kształtom CPythona. Obracają się razem z kierunkiem żółwia.
+
+`shapesize(2)` ustawia oba rozciągnięcia na 2; `shapesize(stretch_len=3)` zmienia tylko długość, a `shapesize(outline=4)` tylko obrys. Grubość obrysu jest niezależna od grubości rysowanej linii (`pensize`). Rozciągnięcia muszą być dodatnie, obrys nieujemny, a wszystkie wartości skończone. Transformacje `resizemode`, pochylenie i rejestracja własnych kształtów nie są jeszcze obsługiwane.
+
+Kolory przyjmują nazwy CSS oraz `#RGB` i `#RRGGBB`. Pusty tekst oznacza brak wypełnienia lub obrysu; `pencolor("")` sprawia również, że kolejne linie są niewidoczne. `color("red")` zmienia oba kolory, `pencolor("red")` tylko linię i obrys, a `fillcolor("red")` tylko wnętrze. Odczyty nie zmieniają rysunku ani limitu poleceń. Błędne argumenty są odrzucane przed zmianą któregokolwiek ustawienia.
+
+`clear()` i `home()` zachowują kształt, kolory oraz rozmiar. Nowe uruchomienie przywraca domyślny wygląd. Samo `fillcolor()` nie wypełnia rysowanych figur: `begin_fill()` i `end_fill()` pozostają kolejnym etapem.
 
 ## Współrzędne
 
@@ -32,6 +84,7 @@ Błędne argumenty zgłaszają zwykłe wyjątki Pythona z numerem linii w `main.
 - Canvas skaluje się do szerokości panelu, ale współrzędne logiczne pozostają te same. Grubość linii jest wyrażona w krokach logicznych, minimum to jeden piksel ekranu.
 - Żółw zaczyna w `(0, 0)`, skierowany w prawo, z opuszczonym czarnym pisakiem o grubości 1.
 - Kąty są w stopniach, przeciwnie do ruchu wskazówek zegara, normalizowane do zakresu 0–360. Ruchy o wielokrotność 90° są liczone dokładnie, więc kwadrat wraca dokładnie do punktu startu.
+- Zerowy promień nie rysuje łuku, ale zmienia kierunek o podany wycinek: `circle(0, 90)` obraca żółwia w lewo o 90°.
 
 ## Architektura
 
@@ -47,7 +100,7 @@ flowchart LR
   Playback --> Canvas[TurtleCanvas / renderTurtle]
 ```
 
-- `src/runtime/turtle.py` sprawdza argumenty i od razu przekazuje każde polecenie, np. `{"type": "forward", "distance": 100}`. Wcześniej opróżnia `sys.stdout` i `sys.stderr`, aby tekst wypisany przed poleceniem dotarł do workera przed nim. Moduł nie przechowuje stanu żółwia.
+- `src/runtime/turtle.py` sprawdza argumenty, aktualizuje stan logiczny zaakceptowanego polecenia i przekazuje je do workera, np. `{"type": "forward", "distance": 100}`. Wcześniej opróżnia `sys.stdout` i `sys.stderr`, aby tekst wypisany przed poleceniem dotarł do workera przed nim. Gettery odczytują stan Pythona bez komunikacji zwrotnej z rendererem.
 - `execute.py` tworzy nowy moduł `turtle` dla każdego uruchomienia i rejestruje go w `sys.modules`. W ćwiczeniach konsolowych moduł nie jest instalowany.
 - `src/runtime/turtleBridge.ts` w workerze parsuje polecenia, odbudowuje je pole po polu i pomija niepoprawne. `TurtleBatcher` łączy je w paczki co 500 poleceń lub około 40 ms. Worker liczy przekazane polecenia. Każdy fragment wyjścia dostaje `turtleIndex`, czyli liczbę poleceń wydanych przed nim. Przed policzeniem nowego polecenia bufor wyjścia jest opróżniany, więc wszystkie fragmenty w jednej wiadomości mają ten sam indeks.
 - `PythonRunner` przekazuje polecenia tylko bieżącego `runId` i egzekwuje łączny limit 50 000 poleceń. Moduł Pythona ma ten sam limit, ale zabezpieczenie po stronie głównego wątku działa także wtedy, gdy program go obejdzie.
@@ -72,9 +125,14 @@ flowchart LR
 - `speed()` w kodzie jest ignorowane; tempo ustawia wyłącznie suwak.
 - Animacja nie przyspiesza automatycznie przy dużych rysunkach. Rysunek z tysiącami poleceń może trwać długo, wtedy warto użyć „Pomiń animację”.
 - Program kończy się zwykle szybciej niż animacja. Limit 10 sekund dotyczy wykonania Pythona, a nie animacji.
-- Jeden żółw. `Turtle()`, `Screen()`, wiele żółwi, wypełnianie (`begin_fill`, `fillcolor`), tekst (`write`), stemple, zdarzenia klawiatury i myszy oraz `onclick` nie są obsługiwane.
-- Brak odczytu stanu z Pythona (`position()`, `heading()`, `xcor()` itd.), ponieważ stan żyje w silniku JavaScript.
-- `color()` przyjmuje jedną nazwę. Krotki RGB i dwa argumenty (pisak, wypełnienie) nie są obsługiwane. Nazwy kolorów pochodzą z listy CSS, a nie z Tk.
-- `circle()` nie obsługuje parametru `steps`; okręgi są rysowane gładko.
-- Limit 50 000 poleceń na uruchomienie. Po jego przekroczeniu program działa dalej, ale kolejne polecenia nie są rysowane, a pod rysunkiem pojawia się komunikat.
+- Jeden żółw. `Turtle()`, `Screen()`, wiele żółwi, wypełnianie figur (`begin_fill`, `end_fill`), tekst (`write`), stemple, zdarzenia klawiatury i myszy oraz `onclick` nie są obsługiwane.
+- Krotki RGB i `colormode()` nie są jeszcze obsługiwane. Nazwy kolorów pochodzą z listy CSS, a nie z pełnej listy Tk.
+- `circle()` bez `steps` rysuje gładki łuk, a z `steps` — wielokąt z odcinków. Każdy obrót i ruch wielokąta jest liczony do limitu poleceń; bardzo duże `steps` kończy generowanie po osiągnięciu limitu.
+- Limit 50 000 poleceń na uruchomienie. Po jego przekroczeniu program działa dalej, ale kolejne polecenia są ignorowane: nie zmieniają rysunku ani stanu logicznego, a pod rysunkiem pojawia się komunikat. Gettery nadal pokazują stan ostatniego zaakceptowanego polecenia. Programy z pętlą zależną od pozycji nadal podlegają limitowi czasu wykonania.
 - W ćwiczeniu konsolowym `import turtle` kończy się `ModuleNotFoundError`: warstwa nie jest instalowana, a biblioteka standardowa Pyodide nie zawiera `turtle` ani Tk.
+
+## Testy zgodności podstawowych wywołań
+
+`src/runtime/turtle.test.ts` uruchamia rzeczywiste źródło modułu w Pyodide, waliduje polecenia przez most i odtwarza je w `TurtleEngine`. Wyniki porównuje z 38 zapisanymi przypadkami lokalnego CPythona i Tk w `src/runtime/fixtures/turtle-cpython.json`: pozycją, kierunkiem, ustawieniami pisaka, wyglądem, widocznością, odczytami funkcji i odcinkami wielokątów. Osobny test porównuje stan Pythona i renderera po każdym poleceniu mieszanego rysunku.
+
+Wzorce można odtworzyć poleceniem `python scripts/generate-turtle-fixtures.py` na komputerze z Pythonem i Tk. Zestaw CI korzysta z gotowego pliku JSON, więc nie wymaga instalacji lokalnego Pythona ani Tk. Testy obejmują również walidację, limity, zachowanie gładkich łuków i świeży stan kolejnego uruchomienia. `tests/turtle.spec.ts` sprawdza widoczne linie, sześć kształtów, niezależne kolory, przezroczystość, obrót i rozciągnięcie kursora oraz działanie getterów podczas spowolnionej animacji.

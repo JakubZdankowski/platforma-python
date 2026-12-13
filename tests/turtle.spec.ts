@@ -21,24 +21,79 @@ async function run(page: Page, code: string) {
 }
 
 /** Darkest-channel colour around a logical Turtle point (y up, origin in the centre). */
-async function pixelAt(page: Page, x: number, y: number) {
-  return page.getByTestId('turtle-canvas').evaluate((element, [logicalX, logicalY]) => {
+async function pixelAt(page: Page, x: number, y: number, radius = 2) {
+  return page.getByTestId('turtle-canvas').evaluate((element, [logicalX, logicalY, radius]) => {
     const canvas = element as HTMLCanvasElement;
     const scale = canvas.width / 400;
     const px = Math.round((logicalX! + 200) * scale);
     const py = Math.round((200 - logicalY!) * scale);
-    const data = canvas.getContext('2d')!.getImageData(px - 2, py - 2, 5, 5).data;
+    const data = canvas.getContext('2d')!.getImageData(px - radius!, py - radius!, radius! * 2 + 1, radius! * 2 + 1).data;
     let best = [255, 255, 255];
     for (let i = 0; i < data.length; i += 4) {
       const pixel = [data[i]!, data[i + 1]!, data[i + 2]!];
       if (pixel[0]! + pixel[1]! + pixel[2]! < best[0]! + best[1]! + best[2]!) best = pixel;
     }
     return best;
-  }, [x, y]);
+  }, [x, y, radius]);
 }
 
 const isInk = ([r, g, b]: number[]) => r! + g! + b! < 600;
 const isPaper = ([r, g, b]: number[]) => r! + g! + b! > 750;
+
+/** A border can share the sample with its fill. Look for red pixels instead
+ * of selecting the darkest pixel, which can pick the neighboring blue fill. */
+async function hasRedNear(page: Page, x: number, y: number) {
+  return page.getByTestId('turtle-canvas').evaluate((element, [x, y]) => {
+    const canvas = element as HTMLCanvasElement;
+    const scale = canvas.width / 400;
+    const pixels = canvas.getContext('2d')!.getImageData(Math.round((x! + 200) * scale) - 2, Math.round((200 - y!) * scale) - 2, 5, 5).data;
+    for (let index = 0; index < pixels.length; index += 4) {
+      if (pixels[index]! > pixels[index + 1]! + 50 && pixels[index]! > pixels[index + 2]! + 50) return true;
+    }
+    return false;
+  }, [x, y]);
+}
+
+for (const [shape, inside, outside] of [
+  ['classic', [-10, 0], [8, 0]], ['arrow', [8, 0], [-8, 0]], ['turtle', [0, 0], [-24, 0]],
+  ['circle', [12, 0], [26, 0]], ['square', [12, 12], [26, 12]], ['triangle', [12, 0], [-18, 0]],
+] as const) {
+  test(`renders the builtin ${shape} cursor with its own fill`, async ({ page }) => {
+    await openTurtleExercise(page);
+    await run(page, `shape("${shape}")\nshapesize(2)\ncolor("black","green")\nassert shape() == "${shape}"\nprint("ready")`);
+    await expect(page.getByTestId('stdout')).toHaveText('ready\n');
+    await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+    const [red, green, blue] = await pixelAt(page, inside[0], inside[1]);
+    expect(red).toBeLessThan(30); expect(green).toBeGreaterThan(80); expect(blue).toBeLessThan(30);
+    expect(isPaper(await pixelAt(page, outside[0], outside[1]))).toBe(true);
+    if (shape === 'turtle') await page.screenshot({ path: 'test-results/turtle-shaped-cursor.png', fullPage: true });
+  });
+}
+
+test('scales and rotates the cursor while keeping outline, fill and drawn lines separate', async ({ page }) => {
+  await openTurtleExercise(page);
+  await setSpeed(page, 10);
+  const setup = 'shape("square")\nshapesize(2,3,3)\ncolor("red","blue")\npenup()\ngoto(-100,-100)\npendown()\nforward(100)\npenup()\nhome()';
+  await run(page, `${setup}\nprint("ready")`);
+  await expect(page.getByTestId('stdout')).toHaveText('ready\n');
+  await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+  const center = await pixelAt(page, 0, 0);
+  expect(center[2]).toBeGreaterThan(200); expect(center[0]).toBeLessThan(30);
+  expect(await hasRedNear(page, 30, 0)).toBe(true);
+  expect(await hasRedNear(page, -50, -100)).toBe(true);
+  expect(isPaper(await pixelAt(page, 0, 27))).toBe(true);
+  await run(page, `${setup}\nsetheading(90)\nprint("rotated")`);
+  await expect(page.getByTestId('stdout')).toHaveText('rotated\n');
+  await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+  const rotated = await pixelAt(page, 0, 25, 0);
+  expect(rotated[2]).toBeGreaterThan(200); expect(rotated[0]).toBeLessThan(30);
+  expect(isPaper(await pixelAt(page, 27, 0))).toBe(true);
+  await run(page, 'assert shape() == "classic"\nassert shapesize() == (1,1,1) and color() == ("black","black")\nshape("square")\nshapesize(3)\nfillcolor("")\nprint("transparent")');
+  await expect(page.getByTestId('stdout')).toHaveText('transparent\n');
+  await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+  expect(isPaper(await pixelAt(page, 0, 0))).toBe(true);
+  expect(isInk(await pixelAt(page, 30, 0))).toBe(true);
+});
 
 test('acceptance: the starter loop draws a square on the canvas', async ({ page }) => {
   await openTurtleExercise(page);
@@ -76,6 +131,70 @@ test('supports pen, colour, goto, circle and import styles', async ({ page }) =>
   expect(top[2]).toBeGreaterThan(150);
   expect(top[0]).toBeLessThan(100);
   expect(isPaper(await pixelAt(page, -175, 150))).toBe(true);
+});
+
+test('supports coordinate pairs, position aliases, polygon steps and zero-radius turns', async ({ page }) => {
+  await openTurtleExercise(page);
+  await setSpeed(page, 10);
+  await run(page, [
+    'import turtle', 'from turtle import setpos, setposition',
+    'penup()', 'goto((10,20))', 'setpos([20,30])', 'setposition(x=0, y=0)', 'pendown()',
+    'setheading(to_angle=0)', 'turtle.circle(radius=50, steps=4)',
+    'penup()', 'goto((100,-100))', 'pendown()', 'circle(0, 90)', 'forward(50)', 'hideturtle()',
+  ].join('\n'));
+  await expect(page.getByRole('status')).toHaveText('Program zakończony');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '5');
+  await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+  expect(isInk(await pixelAt(page, 25, 25))).toBe(true);
+  expect(isPaper(await pixelAt(page, 35, 15))).toBe(true);
+  expect(isInk(await pixelAt(page, 100, -75))).toBe(true);
+  expect(isPaper(await pixelAt(page, 125, -100))).toBe(true);
+});
+
+test('rejects invalid polygon steps before drawing and recovers on the next run', async ({ page }) => {
+  await openTurtleExercise(page);
+  await setSpeed(page, 10);
+  await run(page, 'circle(50, steps=0)');
+  await expect(page.getByTestId('python-error')).toContainText("'steps' must be positive");
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '0');
+  await run(page, 'circle(50, 180, 3)');
+  await expect(page.getByRole('status')).toHaveText('Program zakończony');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '3');
+});
+
+test('reads shared Turtle state and uses axis coordinates in a drawing loop', async ({ page }) => {
+  await openTurtleExercise(page);
+  await setSpeed(page, 10);
+  await run(page, [
+    'import turtle', 'from turtle import setx, sety, pos, xcor, ycor, heading, distance, towards',
+    'assert pos() == (0,0)', 'assert turtle.isdown() and turtle.isvisible()',
+    'turtle.pencolor("blue")', 'turtle.width(4)', 'turtle.goto(20,30)', 'turtle.setheading(90)',
+    'setx(50)', 'sety(-40)', 'assert xcor() == 50 and heading() == 90',
+    'while ycor() < 0:', '    turtle.forward(10)',
+    'assert pos() == (50,0)', 'assert distance((80,40)) == 50', 'assert towards(50,50) == 90',
+    'assert turtle.pensize() == 4 and turtle.pencolor() == "blue"',
+    'saved=pos()', 'turtle.penup()', 'turtle.hideturtle()', 'turtle.home()',
+    'assert saved == (50,0) and pos() == (0,0) and heading() == 0',
+    'assert not turtle.isdown() and not turtle.isvisible()', 'print("getters ok")',
+  ].join('\n'));
+  await expect(page.getByTestId('stdout')).toHaveText('getters ok\n');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '7');
+  await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
+  expect(isInk(await pixelAt(page, 50, -20))).toBe(true);
+  // A new execution must not inherit position, style, pen or visibility.
+  await run(page, 'assert pos() == (0,0) and heading() == 0\nassert pencolor() == "black" and pensize() == 1\nassert isdown() and isvisible()\nprint("fresh")');
+  await expect(page.getByTestId('stdout')).toHaveText('fresh\n');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '0');
+});
+
+test('state queries use issued commands while the slow animation is still catching up', async ({ page }) => {
+  await openTurtleExercise(page);
+  await setSpeed(page, 1);
+  await run(page, 'forward(100)\nassert pos() == (100,0)\nsetheading(towards(100,100))\nassert heading() == 90\nsety(100)\nassert pos() == (100,100)\nprint("logical-ready")');
+  await expect(page.getByRole('status')).toHaveText('Żółw rysuje…');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '0');
+  await expect(page.getByTestId('stdout')).toHaveText('logical-ready\n');
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '2');
 });
 
 test('clear erases earlier lines and each run starts a fresh drawing', async ({ page }) => {

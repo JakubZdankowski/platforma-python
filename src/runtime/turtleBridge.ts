@@ -1,4 +1,5 @@
 import type { TurtleCommand } from '../turtle/turtleTypes';
+import { TURTLE_SHAPES, type TurtleShape } from '../turtle/turtleShapes';
 
 export { default as turtleSource } from './turtle.py?raw';
 
@@ -6,6 +7,8 @@ type Fields = Record<string, unknown>;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 const hasNumbers = (fields: Fields, ...names: string[]) => names.every((name) => isNumber(fields[name]));
+const isColor = (value: unknown): value is string => typeof value === 'string'
+  && /^(?:|[a-z]{3,20}|#[0-9a-f]{3}|#[0-9a-f]{6})$/.test(value);
 
 /** Rebuilds commands field by field: anything the Python program emits is untrusted. */
 function toCommand(fields: Fields): TurtleCommand | null {
@@ -24,8 +27,19 @@ function toCommand(fields: Fields): TurtleCommand | null {
     case 'pensize':
       return hasNumbers(fields, 'width') && (fields.width as number) >= 0 ? { type: 'pensize', width: fields.width as number } : null;
     case 'color':
-      return typeof fields.color === 'string' && /^(?:[a-z]{3,20}|#[0-9a-f]{3}|#[0-9a-f]{6})$/.test(fields.color)
-        ? { type: 'color', color: fields.color } : null;
+      if (!isColor(fields.color)) return null;
+      if (fields.fillColor === undefined) return { type: 'color', color: fields.color };
+      return isColor(fields.fillColor) ? { type: 'color', color: fields.color, fillColor: fields.fillColor } : null;
+    case 'pencolor':
+    case 'fillcolor':
+      return isColor(fields.color) ? { type: fields.type, color: fields.color } : null;
+    case 'shape':
+      return typeof fields.shape === 'string' && Object.hasOwn(TURTLE_SHAPES, fields.shape)
+        ? { type: 'shape', shape: fields.shape as TurtleShape } : null;
+    case 'shapesize':
+      return hasNumbers(fields, 'stretchWidth', 'stretchLength', 'outline') && (fields.stretchWidth as number) > 0
+        && (fields.stretchLength as number) > 0 && (fields.outline as number) >= 0
+        ? { type: 'shapesize', stretchWidth: fields.stretchWidth as number, stretchLength: fields.stretchLength as number, outline: fields.outline as number } : null;
     case 'penup':
     case 'pendown':
     case 'home':

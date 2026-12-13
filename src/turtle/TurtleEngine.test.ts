@@ -77,6 +77,14 @@ describe('TurtleEngine', () => {
     expect(clockwise.state.heading).toBe(270);
   });
 
+  it.each([{ extent: 90, heading: 90, y: 100 }, { extent: -90, heading: 270, y: -100 }, { extent: 450, heading: 90, y: 100 }])('turns by $extent degrees for a zero-radius circle without drawing', ({ extent, heading, y }) => {
+    const { state, segments } = draw([{ type: 'circle', radius: 0, extent }, { type: 'forward', distance: 100 }]);
+    expect(state.heading).toBe(heading);
+    expect(state.x).toBe(0);
+    expect(state.y).toBe(y);
+    expect(segments).toHaveLength(1);
+  });
+
   it('clears drawings without moving the turtle and toggles visibility', () => {
     const { state, segments } = draw([{ type: 'forward', distance: 40 }, { type: 'clear' }, { type: 'hideturtle' }]);
     expect(segments).toEqual([]);

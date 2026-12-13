@@ -60,7 +60,7 @@ Model danych, adres techniczny ucznia i polityki RLS: [database.md](database.md)
 - `python.worker.ts` ładuje Pyodide, uruchamia wrapper i wysyła strukturalne wyniki.
 - `execute.py` uruchamia kod pod nazwą `main.py`, w nowym słowniku globalnym, zachowuje traceback ucznia oraz wyklucza z niego własną ramkę `exec`.
 - `OutputBuffer` ogranicza ilość danych oraz częstość komunikatów. `OutputPanel` renderuje tekst jako zwykły tekst React.
-- `turtle.py`, `turtleBridge.ts`, `TurtleEngine`, `renderTurtle` i `TurtleCanvas` tworzą warstwę Turtle: Python emituje polecenia, worker je waliduje, silnik liczy stan, a canvas tylko rysuje. Opis w [turtle.md](turtle.md).
+- `turtle.py`, `turtleBridge.ts`, `TurtleEngine`, `renderTurtle` i `TurtleCanvas` tworzą warstwę Turtle: Python aktualizuje stan logiczny dostępny dla getterów i emituje polecenia, worker je waliduje, silnik odtwarza stan animacji, a canvas rysuje. Testy porównawcze chronią zgodność obu stanów. Opis w [turtle.md](turtle.md).
 
 ## Protokół i cykl życia
 

@@ -25,6 +25,18 @@ describe('TurtleAnimator', () => {
     expect(animator.snapshot().state.heading).toBe(90);
   });
 
+  it('animates the turn of a zero-radius circle without a phantom line or arc', () => {
+    const animator = new TurtleAnimator();
+    animator.push([{ type: 'circle', radius: 0, extent: 90 }]);
+    animator.advance(375, 1);
+    expect(animator.snapshot().state.heading).toBe(45);
+    expect(animator.snapshot().pending).toBeUndefined();
+    animator.advance(375, 1);
+    expect(animator.snapshot().state.heading).toBe(90);
+    expect(animator.snapshot().segments).toHaveLength(0);
+    expect(animator.idle).toBe(true);
+  });
+
   it('keeps its progress when the speed changes and can finish at once', () => {
     const animator = new TurtleAnimator();
     animator.push([{ type: 'forward', distance: 100 }, { type: 'forward', distance: 100 }]);

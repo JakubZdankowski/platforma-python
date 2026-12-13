@@ -2,6 +2,7 @@ import type { TurtleCommand, TurtleDrawing, TurtleSegment, TurtleState } from '.
 
 export const INITIAL_TURTLE_STATE: Readonly<TurtleState> = {
   x: 0, y: 0, heading: 0, penDown: true, penColor: 'black', penWidth: 1, visible: true,
+  fillColor: 'black', shape: 'classic', stretchWidth: 1, stretchLength: 1, shapeOutline: 1,
 };
 
 /** Turning by this many degrees takes as long as walking one step. */
@@ -75,7 +76,8 @@ export class TurtleEngine {
       case 'setheading': return Math.abs(turnBetween(state.heading, command.angle)) / DEGREES_PER_STEP;
       case 'goto': return Math.hypot(command.x - state.x, command.y - state.y);
       case 'home': return Math.hypot(state.x, state.y);
-      case 'circle': return (Math.abs(command.radius * command.extent) * Math.PI) / 180;
+      case 'circle': return command.radius === 0 ? Math.abs(command.extent) / DEGREES_PER_STEP
+        : (Math.abs(command.radius * command.extent) * Math.PI) / 180;
       default: return 0;
     }
   }
@@ -123,7 +125,15 @@ export class TurtleEngine {
         return segment;
       }
       case 'circle': return this.circle(command.radius, command.extent);
-      case 'color': state.penColor = command.color; return undefined;
+      case 'color': state.penColor = command.color; state.fillColor = command.fillColor ?? command.color; return undefined;
+      case 'pencolor': state.penColor = command.color; return undefined;
+      case 'fillcolor': state.fillColor = command.color; return undefined;
+      case 'shape': state.shape = command.shape; return undefined;
+      case 'shapesize':
+        state.stretchWidth = command.stretchWidth;
+        state.stretchLength = command.stretchLength;
+        state.shapeOutline = command.outline;
+        return undefined;
       case 'pensize': state.penWidth = command.width; return undefined;
       case 'penup': state.penDown = false; return undefined;
       case 'pendown': state.penDown = true; return undefined;
@@ -152,7 +162,7 @@ export class TurtleEngine {
   /** Like standard Turtle: the centre is `radius` units to the left; negative radius goes clockwise. */
   private circle(radius: number, extent: number): TurtleSegment | undefined {
     const { state } = this;
-    const sweep = extent * Math.sign(radius);
+    const sweep = radius < 0 ? -extent : extent;
     const [nx, ny] = direction(state.heading + 90);
     const cx = state.x + nx * radius;
     const cy = state.y + ny * radius;

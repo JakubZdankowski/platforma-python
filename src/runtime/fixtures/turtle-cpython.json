@@ -1,0 +1,1485 @@
+{
+  "python": "3.13.9",
+  "tk": "8.6.15",
+  "cases": [
+    {
+      "name": "zero radius",
+      "code": "circle(0, 90)\nforward(100)",
+      "position": [
+        2.220446049250313e-14,
+        100.00000000000003
+      ],
+      "heading": 90.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "zero radius negative extent",
+      "code": "circle(0, -90)\nforward(100)",
+      "position": [
+        2.220446049250313e-14,
+        -100.00000000000003
+      ],
+      "heading": 270.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "negative zero radius",
+      "code": "circle(-0.0, 90)\nforward(100)",
+      "position": [
+        2.220446049250313e-14,
+        100.00000000000003
+      ],
+      "heading": 90.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "coordinate pairs and aliases",
+      "code": "goto((10,20))\nsetpos([20,30])\nsetposition(x=40,y=50)\nsetheading(to_angle=90)\nforward(10)",
+      "position": [
+        40.0,
+        60.0
+      ],
+      "heading": 90.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          10,
+          20
+        ],
+        [
+          10,
+          20,
+          20,
+          30
+        ],
+        [
+          20,
+          30,
+          40,
+          50
+        ],
+        [
+          40,
+          50,
+          40.0,
+          60.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "inscribed square",
+      "code": "circle(50, steps=4)",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          50.00000000000001,
+          50.00000000000001
+        ],
+        [
+          50.00000000000001,
+          50.00000000000001,
+          0.0,
+          100.00000000000001
+        ],
+        [
+          0.0,
+          100.00000000000001,
+          -50.00000000000001,
+          50.00000000000001
+        ],
+        [
+          -50.00000000000001,
+          50.00000000000001,
+          0.0,
+          0.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "partial polygon",
+      "code": "circle(60, 180, 6)",
+      "position": [
+        1.7763568394002505e-14,
+        120.00000000000001
+      ],
+      "heading": 180.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          29.999999999999996,
+          8.03847577293368
+        ],
+        [
+          29.999999999999996,
+          8.03847577293368,
+          51.96152422706631,
+          29.999999999999996
+        ],
+        [
+          51.96152422706631,
+          29.999999999999996,
+          60.0,
+          59.99999999999999
+        ],
+        [
+          60.0,
+          59.99999999999999,
+          51.96152422706633,
+          90.0
+        ],
+        [
+          51.96152422706633,
+          90.0,
+          30.000000000000014,
+          111.96152422706632
+        ],
+        [
+          30.000000000000014,
+          111.96152422706632,
+          1.7763568394002505e-14,
+          120.00000000000001
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "negative extent polygon",
+      "code": "circle(60, -180, 6)",
+      "position": [
+        -1.7763568394002505e-14,
+        120.00000000000001
+      ],
+      "heading": 180.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          -29.999999999999996,
+          8.03847577293368
+        ],
+        [
+          -29.999999999999996,
+          8.03847577293368,
+          -51.96152422706631,
+          29.999999999999996
+        ],
+        [
+          -51.96152422706631,
+          29.999999999999996,
+          -60.0,
+          59.99999999999999
+        ],
+        [
+          -60.0,
+          59.99999999999999,
+          -51.96152422706633,
+          90.0
+        ],
+        [
+          -51.96152422706633,
+          90.0,
+          -30.000000000000014,
+          111.96152422706632
+        ],
+        [
+          -30.000000000000014,
+          111.96152422706632,
+          -1.7763568394002505e-14,
+          120.00000000000001
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "negative radius polygon",
+      "code": "circle(-50, steps=4)",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          50.00000000000001,
+          -50.00000000000001
+        ],
+        [
+          50.00000000000001,
+          -50.00000000000001,
+          0.0,
+          -100.00000000000001
+        ],
+        [
+          0.0,
+          -100.00000000000001,
+          -50.00000000000001,
+          -50.00000000000001
+        ],
+        [
+          -50.00000000000001,
+          -50.00000000000001,
+          0.0,
+          0.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "negative radius and extent polygon",
+      "code": "circle(-50, -180, 4)",
+      "position": [
+        0.0,
+        -100.0
+      ],
+      "heading": 180.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          -35.35533905932738,
+          -14.644660940672624
+        ],
+        [
+          -35.35533905932738,
+          -14.644660940672624,
+          -50.0,
+          -50.0
+        ],
+        [
+          -50.0,
+          -50.0,
+          -35.35533905932738,
+          -85.35533905932738
+        ],
+        [
+          -35.35533905932738,
+          -85.35533905932738,
+          0.0,
+          -100.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "pentagon",
+      "code": "circle(60, None, 5)",
+      "position": [
+        -2.1316282072803006e-14,
+        2.842170943040401e-14
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          57.06339097770922,
+          41.45898033750316
+        ],
+        [
+          57.06339097770922,
+          41.45898033750316,
+          35.267115137548394,
+          108.54101966249686
+        ],
+        [
+          35.267115137548394,
+          108.54101966249686,
+          -35.26711513754838,
+          108.54101966249688
+        ],
+        [
+          -35.26711513754838,
+          108.54101966249688,
+          -57.06339097770922,
+          41.45898033750319
+        ],
+        [
+          -57.06339097770922,
+          41.45898033750319,
+          -2.1316282072803006e-14,
+          2.842170943040401e-14
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "rotated partial polygon",
+      "code": "goto(23,-17)\nseth(33)\ncircle(20,240,7)",
+      "position": [
+        -7.865371395392026,
+        -1.2733077659504008
+      ],
+      "heading": 273.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          23,
+          -17
+        ],
+        [
+          23,
+          -17,
+          30.556056135034044,
+          -7.949309626806446
+        ],
+        [
+          30.556056135034044,
+          -7.949309626806446,
+          31.70072726816417,
+          3.7851996745739367
+        ],
+        [
+          31.70072726816417,
+          3.7851996745739367,
+          26.036214481194794,
+          14.12552246612472
+        ],
+        [
+          26.036214481194794,
+          14.12552246612472,
+          15.531063143658955,
+          19.478164423389668
+        ],
+        [
+          15.531063143658955,
+          19.478164423389668,
+          3.8360492003690396,
+          17.9829622920848
+        ],
+        [
+          3.8360492003690396,
+          17.9829622920848,
+          -4.984547434319781,
+          10.159532382171857
+        ],
+        [
+          -4.984547434319781,
+          10.159532382171857,
+          -7.865371395392026,
+          -1.2733077659504008
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "one step",
+      "code": "circle(50, steps=1)",
+      "position": [
+        -1.2246467991473532e-14,
+        1.4997597826618577e-30
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          -1.2246467991473532e-14,
+          1.4997597826618577e-30
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "two steps",
+      "code": "circle(50, steps=2)",
+      "position": [
+        -1.224646799147353e-14,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          6.123233995736766e-15,
+          100.0
+        ],
+        [
+          6.123233995736766e-15,
+          100.0,
+          -1.224646799147353e-14,
+          0.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "zero extent polygon",
+      "code": "circle(50, 0, 4)",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "zero radius polygon",
+      "code": "circle(0, 180, 4)\nforward(100)",
+      "position": [
+        -100.0,
+        0.0
+      ],
+      "heading": 180.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          -100.0,
+          0.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "smooth arc",
+      "code": "goto(23,-17)\nseth(33)\ncircle(-20,-240)",
+      "position": [
+        53.865371395392025,
+        -32.7266922340496
+      ],
+      "heading": 273.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": null
+    },
+    {
+      "name": "initial getters",
+      "code": "observations = [pos(), position(), xcor(), ycor(), heading(), pensize(), width(), pencolor(), isdown(), isvisible()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        0.0,
+        0.0,
+        0.0,
+        1,
+        1,
+        "black",
+        true,
+        true
+      ]
+    },
+    {
+      "name": "axis moves with pen down",
+      "code": "goto(20,30)\nseth(73)\nsetx(-40)\nsety(80)\nobservations = [pos(), heading()]",
+      "position": [
+        -40,
+        80
+      ],
+      "heading": 73.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          20,
+          30
+        ],
+        [
+          20,
+          30,
+          -40,
+          30
+        ],
+        [
+          -40,
+          30,
+          -40,
+          80
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          -40,
+          80
+        ],
+        73.0
+      ]
+    },
+    {
+      "name": "axis moves with pen up",
+      "code": "goto(20,30)\nleft(90)\npenup()\nsetx(50)\nsety(-10)\npendown()\nfd(25)\nobservations = [pos(), heading(), isdown()]",
+      "position": [
+        50.0,
+        15.0
+      ],
+      "heading": 90.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          20,
+          30
+        ],
+        [
+          50,
+          -10,
+          50.0,
+          15.0
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          50.0,
+          15.0
+        ],
+        90.0,
+        true
+      ]
+    },
+    {
+      "name": "pen getters and clear",
+      "code": "color(\"red\")\nwidth(4)\npenup()\nhideturtle()\ngoto(30,-40)\nleft(135)\nclear()\nobservations = [pos(), heading(), pensize(), width(None), pencolor(), isdown(), isvisible()]",
+      "position": [
+        30,
+        -40
+      ],
+      "heading": 135.0,
+      "lines": [],
+      "state": {
+        "penDown": false,
+        "penColor": "red",
+        "penWidth": 4,
+        "visible": false,
+        "fillColor": "red",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          30,
+          -40
+        ],
+        135.0,
+        4,
+        4,
+        "red",
+        false,
+        false
+      ]
+    },
+    {
+      "name": "home preserves pen state",
+      "code": "goto(30,-40)\nleft(135)\npenup()\ncolor(\"blue\")\npensize(3)\nhideturtle()\nhome()\nobservations = [pos(), heading(), pensize(), pencolor(), isdown(), isvisible()]",
+      "position": [
+        0,
+        0
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          30,
+          -40
+        ]
+      ],
+      "state": {
+        "penDown": false,
+        "penColor": "blue",
+        "penWidth": 3,
+        "visible": false,
+        "fillColor": "blue",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          0,
+          0
+        ],
+        0.0,
+        3,
+        "blue",
+        false,
+        false
+      ]
+    },
+    {
+      "name": "state queries after smooth arc",
+      "code": "setheading(33)\ncircle(-30,-137)\nobservations = [pos(), xcor(), ycor(), heading(), distance(0,0), towards((0,0))]",
+      "position": [
+        11.129725720442917,
+        -54.70434962872897
+      ],
+      "heading": 170.0,
+      "lines": null,
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          11.129725720442917,
+          -54.70434962872897
+        ],
+        11.129725720442917,
+        -54.70434962872897,
+        170.0,
+        55.82505407892148,
+        101.5
+      ]
+    },
+    {
+      "name": "state queries after polygon",
+      "code": "goto(20,-30)\nsetheading(173)\ncircle(-30,-137,7)\nobservations = [pos(), xcor(), ycor(), heading(), distance(0,0), towards((0,0))]",
+      "position": [
+        46.637413595723764,
+        19.06001283983585
+      ],
+      "heading": 310.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          20,
+          -30
+        ],
+        [
+          20,
+          -30,
+          30.185777050361295,
+          -29.50437808386907
+        ],
+        [
+          30.185777050361295,
+          -29.50437808386907,
+          39.61704259761453,
+          -25.625341427608863
+        ],
+        [
+          39.61704259761453,
+          -25.625341427608863,
+          47.20400662261011,
+          -18.81111571320528
+        ],
+        [
+          47.20400662261011,
+          -18.81111571320528,
+          52.069989571722786,
+          -9.849089985594317
+        ],
+        [
+          52.069989571722786,
+          -9.849089985594317,
+          53.65272335646263,
+          0.2251667596975757
+        ],
+        [
+          53.65272335646263,
+          0.2251667596975757,
+          51.769321865423024,
+          10.24756637391003
+        ],
+        [
+          51.769321865423024,
+          10.24756637391003,
+          46.637413595723764,
+          19.06001283983585
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          46.637413595723764,
+          19.06001283983585
+        ],
+        46.637413595723764,
+        19.06001283983585,
+        310.0,
+        50.38186614599847,
+        202.2290996594
+      ]
+    },
+    {
+      "name": "distances and absolute directions",
+      "code": "goto(10,10)\nsetheading(90)\nstart = pos()\nobservations = [distance(13,14), distance((13,14)), distance(start), towards((0,0)), towards(20,10), towards(start), towards(10,20), towards(10,0)]",
+      "position": [
+        10,
+        10
+      ],
+      "heading": 90.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          10,
+          10
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        5.0,
+        5.0,
+        0.0,
+        225.0,
+        0.0,
+        0.0,
+        90.0,
+        270.0
+      ]
+    },
+    {
+      "name": "saved positions are immutable vectors",
+      "code": "goto(3,4)\nstart=pos()\nforward(20)\nobservations = [start, start+Vec2D(1,2), pos()-start, -start, abs(start), start*2, 2*start, start*Vec2D(2,3), start.rotate(90), str(start)]\ngoto(start)",
+      "position": [
+        3,
+        4
+      ],
+      "heading": 0.0,
+      "lines": [
+        [
+          0.0,
+          0.0,
+          3,
+          4
+        ],
+        [
+          3,
+          4,
+          23.0,
+          4.0
+        ],
+        [
+          23.0,
+          4.0,
+          3,
+          4
+        ]
+      ],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          20.0,
+          0.0
+        ],
+        [
+          -3,
+          -4
+        ],
+        5.0,
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          8
+        ],
+        18,
+        [
+          -4.0,
+          3.0000000000000004
+        ],
+        "(3.00,4.00)"
+      ]
+    },
+    {
+      "name": "pen and visibility toggles",
+      "code": "pu()\nht()\nobservations = [isdown(), isvisible()]\npd()\nst()\nobservations += [isdown(), isvisible()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    {
+      "name": "default appearance",
+      "code": "observations = [shape(), shapesize(), turtlesize(), color(), fillcolor()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "classic",
+        [
+          1.0,
+          1.0,
+          1
+        ],
+        [
+          1.0,
+          1.0,
+          1
+        ],
+        [
+          "black",
+          "black"
+        ],
+        "black"
+      ]
+    },
+    {
+      "name": "separate outline and fill",
+      "code": "color(\"red\",\"yellow\")\npencolor(\"black\")\nfillcolor(\"blue\")\npensize(6)\nshape(\"turtle\")\nshapesize(2,3,4)\nforward(20)\nclear()\nobservations = [color(), fillcolor(), pencolor(), shape(), shapesize(), pensize()]",
+      "position": [
+        20.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 6,
+        "visible": true,
+        "fillColor": "blue",
+        "shape": "turtle",
+        "stretchWidth": 2,
+        "stretchLength": 3,
+        "shapeOutline": 4
+      },
+      "observations": [
+        [
+          "black",
+          "blue"
+        ],
+        "blue",
+        "black",
+        "turtle",
+        [
+          2,
+          3,
+          4
+        ],
+        6
+      ]
+    },
+    {
+      "name": "single color sets both",
+      "code": "color(\"red\",\"yellow\")\nobservations=[color()]\ncolor(\"green\")\nobservations += [color()]\nfillcolor(\"blue\")\nobservations += [color()]\npencolor(\"black\")\nobservations += [color()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "blue",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          "red",
+          "yellow"
+        ],
+        [
+          "green",
+          "green"
+        ],
+        [
+          "green",
+          "blue"
+        ],
+        [
+          "black",
+          "blue"
+        ]
+      ]
+    },
+    {
+      "name": "partial shapesize arguments",
+      "code": "shapesize(2,3,4)\nobservations=[shapesize()]\nshapesize(outline=5)\nobservations += [shapesize()]\nshapesize(stretch_len=6)\nobservations += [shapesize()]\nturtlesize(4)\nobservations += [shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 4,
+        "stretchLength": 4,
+        "shapeOutline": 5
+      },
+      "observations": [
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          2,
+          3,
+          5
+        ],
+        [
+          2,
+          6,
+          5
+        ],
+        [
+          4,
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "name": "transparent cursor colors",
+      "code": "fillcolor(\"\")\nobservations=[color()]\npencolor(\"\")\nobservations += [color()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "",
+        "shape": "classic",
+        "stretchWidth": 1.0,
+        "stretchLength": 1.0,
+        "shapeOutline": 1
+      },
+      "observations": [
+        [
+          "black",
+          ""
+        ],
+        [
+          "",
+          ""
+        ]
+      ]
+    },
+    {
+      "name": "home and clear preserve appearance",
+      "code": "color(\"black\",\"green\")\nshape(\"square\")\nshapesize(2,3,4)\ngoto(30,40)\nhome()\nclear()\nobservations=[color(),shape(),shapesize()]",
+      "position": [
+        0,
+        0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "green",
+        "shape": "square",
+        "stretchWidth": 2,
+        "stretchLength": 3,
+        "shapeOutline": 4
+      },
+      "observations": [
+        [
+          "black",
+          "green"
+        ],
+        "square",
+        [
+          2,
+          3,
+          4
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape classic",
+      "code": "shape(\"classic\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "classic",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "classic",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape arrow",
+      "code": "shape(\"arrow\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "arrow",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "arrow",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape turtle",
+      "code": "shape(\"turtle\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "turtle",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "turtle",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape circle",
+      "code": "shape(\"circle\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "circle",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "circle",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape square",
+      "code": "shape(\"square\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "square",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "square",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    },
+    {
+      "name": "builtin shape triangle",
+      "code": "shape(\"triangle\")\nshapesize(2)\nobservations=[shape(),shapesize()]",
+      "position": [
+        0.0,
+        0.0
+      ],
+      "heading": 0.0,
+      "lines": [],
+      "state": {
+        "penDown": true,
+        "penColor": "black",
+        "penWidth": 1,
+        "visible": true,
+        "fillColor": "black",
+        "shape": "triangle",
+        "stretchWidth": 2,
+        "stretchLength": 2,
+        "shapeOutline": 1
+      },
+      "observations": [
+        "triangle",
+        [
+          2,
+          2,
+          1
+        ]
+      ]
+    }
+  ]
+}

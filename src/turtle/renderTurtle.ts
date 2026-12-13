@@ -1,4 +1,5 @@
 import { TURTLE_LOGICAL_SIZE, type TurtleDrawing, type TurtleSegment, type TurtleState } from './turtleTypes';
+import { TURTLE_SHAPES } from './turtleShapes';
 
 const BACKGROUND = '#ffffff';
 const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -20,16 +21,18 @@ function drawCursor(context: CanvasRenderingContext2D, state: TurtleState): void
   context.translate(state.x, state.y);
   context.rotate(toRadians(state.heading));
   context.beginPath();
-  context.moveTo(9, 0);
-  context.lineTo(-6, 6);
-  context.lineTo(-3, 0);
-  context.lineTo(-6, -6);
+  TURTLE_SHAPES[state.shape].forEach(([perpendicular, forward], index) => {
+    const x = forward * state.stretchLength;
+    const y = -perpendicular * state.stretchWidth;
+    if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
+  });
   context.closePath();
-  context.fillStyle = state.penColor;
-  context.fill();
-  context.lineWidth = 1;
-  context.strokeStyle = state.penColor === 'white' ? '#64748b' : '#ffffff';
-  context.stroke();
+  if (state.fillColor) { context.fillStyle = state.fillColor; context.fill(); }
+  if (state.penColor && state.shapeOutline > 0) {
+    context.lineWidth = state.shapeOutline;
+    context.strokeStyle = state.penColor;
+    context.stroke();
+  }
   context.restore();
 }
 
@@ -46,6 +49,7 @@ export function renderTurtle(context: CanvasRenderingContext2D, drawing: TurtleD
   // Consecutive segments with the same style share one stroke, which keeps large drawings fast.
   let style = '';
   const draw = (segment: TurtleSegment) => {
+    if (!segment.color) return;
     const segmentStyle = `${segment.color} ${segment.width}`;
     if (segmentStyle !== style) {
       context.stroke();

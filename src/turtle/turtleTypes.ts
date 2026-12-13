@@ -1,3 +1,5 @@
+import type { TurtleShape } from './turtleShapes';
+
 /** Logical drawing area used by the course materials: x and y range from -200 to 200. */
 export const TURTLE_LOGICAL_SIZE = 400;
 export const MAX_TURTLE_COMMANDS = 50_000;
@@ -14,7 +16,11 @@ export type TurtleCommand =
   | { type: 'goto'; x: number; y: number }
   | { type: 'setheading'; angle: number }
   | { type: 'circle'; radius: number; extent: number }
-  | { type: 'color'; color: string }
+  | { type: 'color'; color: string; fillColor?: string }
+  | { type: 'pencolor'; color: string }
+  | { type: 'fillcolor'; color: string }
+  | { type: 'shape'; shape: TurtleShape }
+  | { type: 'shapesize'; stretchWidth: number; stretchLength: number; outline: number }
   | { type: 'pensize'; width: number }
   | { type: 'penup' }
   | { type: 'pendown' }
@@ -30,6 +36,11 @@ export interface TurtleState {
   heading: number;
   penDown: boolean;
   penColor: string;
+  fillColor: string;
+  shape: TurtleShape;
+  stretchWidth: number;
+  stretchLength: number;
+  shapeOutline: number;
   penWidth: number;
   visible: boolean;
 }
