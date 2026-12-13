@@ -79,12 +79,20 @@ function SavedExercise({ lessons, lesson, exercise, index, messages: t, locale }
     switching={switching}
     exerciseIndex={index} lessonTitle={lesson.title} code={work.state.code} onChange={work.change}
     completed={work.state.completed} onCompletedChange={work.setCompleted}
-    readOnly={work.accessLost}
-    warning={switchError ? t.dataUnavailable : work.accessLost
+    readOnly={work.accessLost || work.teacherEditing}
+    warning={work.teacherEditing || work.recoveredDrafts.length > 0 || switchError || work.accessLost || work.offline || work.state.save === 'error' ? <>
+      {work.teacherEditing && <p>Nauczyciel edytuje Twój kod. Możesz kontynuować po zakończeniu edycji.</p>}
+      {work.recoveredDrafts.map((draft, index) => <details key={index}><summary>Zachowany niezapisany kod: {draft.title}</summary>
+        <p>Te zmiany nie zostały zapisane przed przejęciem edycji. Możesz je zaznaczyć i skopiować.</p>
+        <textarea aria-label="Kod zachowany przed edycją nauczyciela" readOnly value={draft.code} rows={5} style={{ width: '100%' }} />
+        <Button type="button" variant="secondary" size="compact" onClick={() => work.dismissRecoveredDraft(index)}>Zamknij zachowany kod</Button>
+      </details>)}
+      {switchError ? t.dataUnavailable : work.accessLost
       ? 'To ćwiczenie jest obecnie niedostępne. Twój kod pozostał na ekranie. Skopiuj go przed opuszczeniem strony. Zapis jest niedostępny.'
       : work.offline
         ? work.state.save === 'saved' ? 'Brak połączenia — dalsze zmiany nie będą zapisywane do czasu odzyskania połączenia.' : 'Brak połączenia — zmiany nie zostały zapisane. Zachowaj otwartą kartę lub skopiuj kod w bezpieczne miejsce.'
         : work.state.save === 'error' ? 'Zmiany nie zostały zapisane — ponawiam zapis. Zachowaj otwartą kartę lub skopiuj kod w bezpieczne miejsce.' : undefined}
+    </> : undefined}
     saveStatus={work.state.save === 'saved' ? t.savedCode : work.state.save === 'error' ? t.retryingSave : t.savingCode}
     beforeRun={work.flush} onRunResult={work.recordRun} onReset={() => { work.change(exercise.starterCode); void work.flush(); }}
     onSelect={next => openExercise(lesson.exercises[next])} />;

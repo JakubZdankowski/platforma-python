@@ -23,7 +23,7 @@ interface Props {
   lessons?: readonly NotebookLesson[];
   onSelectLesson?: (id: string) => void | Promise<boolean>;
   backLink?: ReactNode;
-  warning?: string;
+  warning?: ReactNode;
   saveStatus?: string;
   busy: boolean;
   readOnly: boolean;

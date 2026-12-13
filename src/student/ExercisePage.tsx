@@ -33,7 +33,7 @@ interface Props {
   onRunResult?: (result: ExecutionResult) => void;
   onReset?: () => void;
   backLink?: ReactNode;
-  warning?: string;
+  warning?: ReactNode;
   readOnly?: boolean;
   completed?: boolean;
   switching?: boolean;

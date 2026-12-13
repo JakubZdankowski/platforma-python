@@ -239,12 +239,15 @@ isOneToOne: false
                   ]
                 },"student_work": {
                   Row: {
+                    teacher_edit_epoch: number; teacher_edit_owner: string | null; teacher_edit_token: string | null; teacher_edit_expires_at: string | null;
                     "code": string,"exercise_id": string,"last_edited_at": string,"last_error_summary": string | null,"last_error_type": string | null,"last_run_at": string | null,"last_run_success": boolean | null,"status": string,"student_id": string
                   }
                   Insert: {
+                    teacher_edit_epoch?: number; teacher_edit_owner?: string | null; teacher_edit_token?: string | null; teacher_edit_expires_at?: string | null;
                     "code": string,"exercise_id": string,"last_edited_at"?: string,"last_error_summary"?: string | null,"last_error_type"?: string | null,"last_run_at"?: string | null,"last_run_success"?: boolean | null,"status"?: string,"student_id": string
                   }
                   Update: {
+                    teacher_edit_epoch?: number; teacher_edit_owner?: string | null; teacher_edit_token?: string | null; teacher_edit_expires_at?: string | null;
                     "code"?: string,"exercise_id"?: string,"last_edited_at"?: string,"last_error_summary"?: string | null,"last_error_type"?: string | null,"last_run_at"?: string | null,"last_run_success"?: boolean | null,"status"?: string,"student_id"?: string
                   }
                   Relationships: [
@@ -268,6 +271,8 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+            teacher_edit_work: { Args: { p_class_id: string; p_student_id: string; p_exercise_id: string; p_token: string; p_action: string; p_code?: string }; Returns: Database['public']['Tables']['student_work']['Row'][] };
+            student_work_snapshot: { Args: { p_exercise_id: string }; Returns: { work: Json; teacher_editing: boolean }[] };
  group_module_catalog: { Args: { p_class_id: string }; Returns: { id: string; title: string; position: number; lesson_count: number }[] };
             class_student_exercises: { Args: { p_class_id: string }; Returns: { student_id: string; id: string; title: string; lesson_id: string; lesson_title: string; starter_code: string; instructions_markdown: string }[] };
             save_material: { Args: { p_lesson_id: string | null; p_title: string; p_exercises: Json; p_status: string }; Returns: string };

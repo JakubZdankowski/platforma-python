@@ -4,6 +4,7 @@ import { currentWork, latestRun, workActivity, type StudentWork } from './liveWo
 const now = Date.parse('2026-10-07T12:00:00Z');
 function work(overrides: Partial<StudentWork> = {}): StudentWork {
   return { student_id: 'ania', exercise_id: 'one', code: 'print(1)', status: 'in_progress',
+    teacher_edit_epoch: 0, teacher_edit_owner: null, teacher_edit_token: null, teacher_edit_expires_at: null,
     last_edited_at: new Date(now).toISOString(), last_run_at: null, last_run_success: null,
     last_error_type: null, last_error_summary: null, ...overrides };
 }

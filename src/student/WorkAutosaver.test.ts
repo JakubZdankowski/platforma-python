@@ -3,6 +3,27 @@ import { WorkAutosaver, type WorkPatch } from './WorkAutosaver';
 
 afterEach(() => vi.useRealTimers());
 describe('student autosave ordering and recovery', () => {
+  it('never retries or reports a stale in-flight save as saved after ownership is handed over', async () => {
+    vi.useFakeTimers();
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    const write = vi.fn(async () => { await pending; });
+    const notify = vi.fn();
+    const saver = new WorkAutosaver('starter', 'in_progress', write, notify);
+    saver.change('student draft');
+    const saving = saver.flush();
+    await Promise.resolve();
+    saver.change('newest unsaved student draft');
+    saver.abandon();
+    expect(saver.currentCode).toBe('newest unsaved student draft');
+    release();
+    expect(await saving).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(notify).not.toHaveBeenCalledWith('saved');
+    saver.dispose();
+    expect(await saver.flush()).toBe(false);
+  });
   it('persists completion through edits and runs and allows reopening', async () => {
     const write = vi.fn(async (_patch: WorkPatch) => {});
     const saver = new WorkAutosaver('starter', 'not_started', write, () => {});

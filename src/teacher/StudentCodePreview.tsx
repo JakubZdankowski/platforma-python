@@ -6,12 +6,15 @@ import type { Locale, Messages } from '../i18n/en';
 import { OutputPanel } from '../output/OutputPanel';
 import { usePythonRunner } from '../runtime/usePythonRunner';
 import { TurtlePanel } from '../turtle/TurtlePanel';
+import type { ReactNode } from 'react';
+import './teacher-editing.css';
 
 const CodeEditor = lazy(() => import('../editor/CodeEditor').then(module => ({ default: module.CodeEditor })));
 
-export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, exerciseTitle, instructionsMarkdown, explanation = false }: {
+export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, exerciseTitle, instructionsMarkdown, explanation = false, editable = false, onChange, editingActions, editingNotice }: {
   code: string; turtleEnabled: boolean; messages: Messages; locale: Locale;
   exerciseTitle?: string; instructionsMarkdown?: string; explanation?: boolean;
+  editable?: boolean; onChange?: (code: string) => void; editingActions?: ReactNode; editingNotice?: string;
 }) {
   const [instructionsOpen, setInstructionsOpen] = useState(false);
   const runner = usePythonRunner();
@@ -25,14 +28,16 @@ export function StudentCodePreview({ code, turtleEnabled, messages: t, locale, e
       </aside>
     </div>}
     <div className="live-preview-editor">
-      <div className="panel-heading"><h2>Kod ucznia <span className="live-readonly">tylko do odczytu</span></h2><div className="editor-toolbar editor-header-actions"><div className="run-controls">
+      <div className="panel-heading"><h2>Kod ucznia <span className="live-readonly">{editable ? 'edycja nauczyciela' : 'tylko do odczytu'}</span></h2><div className="editor-toolbar editor-header-actions"><div className="run-controls">
+        {editingActions}
         <Button type="button" variant="primary" size="compact" onClick={run} disabled={runner.isBusy}>{t.run}</Button>
         {runner.isBusy && <Button type="button" variant="danger" size="compact" onClick={runner.stop}>{t.stop}</Button>}
       </div></div></div>
+      {editingNotice && <p className="live-edit-notice" role="status">{editingNotice}</p>}
       <div className="live-code-container"><Suspense fallback={<p role="status">{t.loadingEditor}</p>}>
-        <CodeEditor value={code} readOnly label={t.studentCodeLabel} helpId="live-editor-help" />
+        <CodeEditor value={code} onChange={onChange} onRun={run} readOnly={!editable} label={editable ? 'Kod Python ucznia — edycja nauczyciela' : t.studentCodeLabel} helpId="live-editor-help" />
       </Suspense></div>
-      <p id="live-editor-help" className="sr-only">{t.readOnlyHelp}</p>
+      <p id="live-editor-help" className="sr-only">{editable ? 'Edytujesz kod ucznia. Zmiany zapisują się automatycznie. Po zakończeniu oddaj edycję uczniowi.' : t.readOnlyHelp}</p>
     </div>
     <div className="live-preview-output">
       {turtleEnabled && <TurtlePanel messages={t} drawing={runner.turtle} speed={runner.turtleSpeed}
