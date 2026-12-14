@@ -2,7 +2,7 @@ import type { TurtleCommand, TurtleDrawing, TurtleSegment, TurtleState, TurtleSt
 
 export const INITIAL_TURTLE_STATE: Readonly<TurtleState> = {
   x: 0, y: 0, heading: 0, penDown: true, penColor: 'black', penWidth: 1, visible: true,
-  fillColor: 'black', shape: 'classic', stretchWidth: 1, stretchLength: 1, shapeOutline: 1,
+  fillColor: 'black', shape: 'turtle', stretchWidth: 1, stretchLength: 1, shapeOutline: 1,
   filling: false,
 };
 

@@ -105,6 +105,7 @@ observations = [a.pos(), b.pos(), pos(), a.heading(), b.heading(), heading(),
     const result = drawing(`
 a = Turtle()
 b = Turtle()
+assert a.shape() == b.shape() == "turtle"
 a.color("black", "red")
 b.color("blue", "green")
 a.begin_fill()
@@ -198,7 +199,7 @@ assert not b.filling()
   });
   it('reads default appearance without emitting commands', () => {
     expect(commands('observations = [shape(), shapesize(), turtlesize(), color(), fillcolor()]')).toEqual([]);
-    expect(observed()).toEqual(['classic', [1, 1, 1], [1, 1, 1], ['black', 'black'], 'black']);
+    expect(observed()).toEqual(['turtle', [1, 1, 1], [1, 1, 1], ['black', 'black'], 'black']);
   });
 
   it('keeps outline, fill and cursor size independent from the line width', () => {
@@ -292,14 +293,14 @@ shapesize(2,3,4)
   it.each(['shape("missing")', 'shape(5)', 'color("red", "invalid")', 'fillcolor((1,0,0))', 'shapesize(0)', 'shapesize(2,-3)', 'shapesize(outline=-1)', 'shapesize(float("inf"))'])('rejects invalid appearance atomically: %s', operation => {
     expect(() => commands(operation)).toThrow();
     expect(python.runPython('len(messages)')).toBe(0);
-    expect(JSON.parse(python.runPython('json.dumps([module.color(), module.shape(), module.shapesize()])') as string)).toEqual([['black', 'black'], 'classic', [1, 1, 1]]);
+    expect(JSON.parse(python.runPython('json.dumps([module.color(), module.shape(), module.shapesize()])') as string)).toEqual([['black', 'black'], 'turtle', [1, 1, 1]]);
   });
 
   it('updates both colors atomically and fences appearance after the command limit', () => {
     expect(commands('color("red","yellow")\nshape("turtle")\nshapesize(2)\nfillcolor("blue")\nobservations=[color(),shape(),shapesize()]', 1)).toEqual([
       { type: 'color', color: 'red', fillColor: 'yellow' }, 'truncated',
     ]);
-    expect(observed()).toEqual([['red', 'yellow'], 'classic', [1, 1, 1]]);
+    expect(observed()).toEqual([['red', 'yellow'], 'turtle', [1, 1, 1]]);
   });
 });
 

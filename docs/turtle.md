@@ -35,7 +35,7 @@ Edukacyjna warstwa zgodności z `turtle` działająca w przeglądarce. Nie jest 
 | `isdown()` / `isvisible()` | sprawdź, czy pisak jest opuszczony / żółw jest widoczny | |
 | `speed(speed=None)` | ustaw tempo 0–10 lub odczytaj logiczne tempo programu; 0 wyłącza animację | |
 | `bgcolor(color)` / `bgcolor()` | ustaw lub odczytaj wspólny kolor tła | |
-| `Turtle(shape="classic", *, visible=True)` | utwórz niezależnego żółwia na wspólnym płótnie | |
+| `Turtle(shape="turtle", *, visible=True)` | utwórz niezależnego żółwia na wspólnym płótnie | |
 | `done()`, `mainloop()` | akceptowane dla zgodności; widok pozostaje otwarty bez pętli Tk | |
 
 W ćwiczeniach typu `python-turtle` funkcje są dostępne bez importu, jak po `from turtle import *`. Działają także `import turtle` z `turtle.forward(100)` oraz `from turtle import forward`.
@@ -75,7 +75,7 @@ fillcolor("yellow")      # zmienia wnętrze, zachowuje kolor linii
 print(shape(), shapesize(), color())
 ```
 
-Domyślny kształt to `classic`, oba kolory to czarny, a rozmiar i obrys to `(1, 1, 1)`. Wielokąty sześciu kształtów odpowiadają standardowym kształtom CPythona. Obracają się razem z kierunkiem żółwia.
+Domyślny kształt to `turtle`, oba kolory to czarny, a rozmiar i obrys to `(1, 1, 1)`. Domyślny kształt aplikacji różni się od `classic` w standardowym Pythonie; można nadal wybrać go przez `shape("classic")` lub `Turtle(shape="classic")`. Wielokąty sześciu kształtów odpowiadają standardowym kształtom CPythona. Obracają się razem z kierunkiem żółwia.
 
 `shapesize(2)` ustawia oba rozciągnięcia na 2; `shapesize(stretch_len=3)` zmienia tylko długość, a `shapesize(outline=4)` tylko obrys. Grubość obrysu jest niezależna od grubości rysowanej linii (`pensize`). Rozciągnięcia muszą być dodatnie, obrys nieujemny, a wszystkie wartości skończone. Transformacje `resizemode`, pochylenie i rejestracja własnych kształtów nie są jeszcze obsługiwane.
 

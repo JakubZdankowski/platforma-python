@@ -91,7 +91,7 @@ _count = 0
 _truncated = False
 _INITIAL_STATE = {"x": 0.0, "y": 0.0, "heading": 0.0, "penDown": True,
           "penColor": "black", "penWidth": 1, "visible": True, "fillColor": "black",
-          "shape": "classic", "stretchWidth": 1, "stretchLength": 1, "shapeOutline": 1, "filling": False}
+          "shape": "turtle", "stretchWidth": 1, "stretchLength": 1, "shapeOutline": 1, "filling": False}
 _UNSET = object()
 _background = "white"
 _next_id = 0
@@ -166,7 +166,7 @@ def _color(name):
 class Turtle:
     """An independent turtle sharing the exercise canvas and command queue."""
 
-    def __init__(self, shape="classic", *, visible=True):
+    def __init__(self, shape="turtle", *, visible=True):
         global _next_id
         if not isinstance(shape, str) or shape not in _SHAPES:
             raise TurtleGraphicsError(f"There is no shape named {shape!r}")

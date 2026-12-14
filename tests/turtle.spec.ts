@@ -240,7 +240,7 @@ test('scales and rotates the cursor while keeping outline, fill and drawn lines 
   const rotated = await pixelAt(page, 0, 25, 0);
   expect(rotated[2]).toBeGreaterThan(200); expect(rotated[0]).toBeLessThan(30);
   expect(isPaper(await pixelAt(page, 27, 0))).toBe(true);
-  await run(page, 'speed(10)\n' + 'assert shape() == "classic"\nassert shapesize() == (1,1,1) and color() == ("black","black")\nshape("square")\nshapesize(3)\nfillcolor("")\nprint("transparent")');
+  await run(page, 'speed(10)\n' + 'assert shape() == "turtle"\nassert shapesize() == (1,1,1) and color() == ("black","black")\nshape("square")\nshapesize(3)\nfillcolor("")\nprint("transparent")');
   await expect(page.getByTestId('stdout')).toHaveText('transparent\n');
   await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => resolve(true))));
   expect(isPaper(await pixelAt(page, 0, 0))).toBe(true);

@@ -85,7 +85,8 @@ try:
     results = []
     for name, code, compare_lines in CASES:
         native.reset()
-        native.shape('classic')
+        # The classroom app intentionally defaults to turtle instead of CPython's classic.
+        native.shape('turtle')
         native.speed(0)
         lines = []
         namespace = {name: getattr(native, name) for name in turtle.__all__ if hasattr(native, name)}
@@ -105,7 +106,7 @@ try:
         native.reset()
         screen.bgcolor('white')
         namespace = {name: getattr(native, name) for name in turtle.__all__ if hasattr(native, name)}
-        namespace['Turtle'] = lambda shape='classic', visible=True: turtle.RawTurtle(screen, shape=shape, visible=visible)
+        namespace['Turtle'] = lambda shape='turtle', visible=True: turtle.RawTurtle(screen, shape=shape, visible=visible)
         namespace['bgcolor'] = screen.bgcolor
         exec(code, namespace)
         multi_results.append({'name': name, 'code': code, 'observations': namespace.get('observations')})
