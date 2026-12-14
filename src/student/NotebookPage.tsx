@@ -125,8 +125,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       <div className="notebook-step">
         <div className="coding-document-tab">
           <Icon kind={exercise.kind === 'explanation' ? 'book' : 'file'} size={15} />
-          <h1 id="step-title" ref={heading} tabIndex={-1} title={exercise.title}>{exercise.title}</h1>
-          {lessonTitle && <span className="coding-lesson-title" title={lessonTitle}>{lessonTitle}</span>}
+          <h1 id="step-title" ref={heading} tabIndex={-1} title={lessonTitle ?? exercise.title}>{lessonTitle ?? exercise.title}</h1>
         </div>
         {warning && <div className="work-warning" role="alert">{warning}</div>}
         <section className="notebook-instructions" aria-labelledby={stage ? 'instruction-stage-title' : 'step-title'}>
