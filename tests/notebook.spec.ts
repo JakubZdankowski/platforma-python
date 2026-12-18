@@ -13,9 +13,19 @@ test('notebook grows and shrinks, retains output after a failed save, and restor
   expect(logo.y + logo.height).toBeGreaterThanOrEqual(752);
   await expect(page.locator('#notebook-contents')).toBeHidden();
   await expect(page.getByText('Krok 1 z 3', { exact: true })).toBeVisible();
+  const task = page.getByRole('region', { name: 'Pierwszy program' });
+  await expect(task).toHaveCSS('background-color', 'rgb(255, 255, 255)');
   const initial = (await page.locator('.editor-panel').boundingBox())!;
+  const initialTask = (await task.boundingBox())!;
   expect(initial.y).toBeLessThan(300);
-  expect(initial.width).toBeGreaterThan(1260);
+  expect(initialTask.x).toBeGreaterThan(initial.x + initial.width);
+  expect(initialTask.y).toBe(initial.y);
+  expect(initialTask.width / (initial.width + initialTask.width)).toBeCloseTo(0.4, 1);
+  const splitter = page.getByRole('separator', { name: /Zmień szerokość panelu bocznego/ });
+  await splitter.press('ArrowLeft');
+  expect((await task.boundingBox())!.width).toBeGreaterThan(initialTask.width);
+  await splitter.press('Enter');
+  expect((await task.boundingBox())!.width).toBe(initialTask.width);
   await editor.fill(Array.from({ length: 80 }, (_, index) => `print(${index})`).join('\n'));
   expect((await page.locator('.editor-panel').boundingBox())!.height).toBeGreaterThan(initial.height + 500);
   await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
@@ -32,7 +42,7 @@ test('notebook grows and shrinks, retains output after a failed save, and restor
   await expect(page.getByText('Krok 1 z 3', { exact: true })).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new CustomEvent('test-save-failure', { detail: false })));
   await next.click();
-  await expect(page.getByText('Krok 2 z 3', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pobierz imię', exact: true })).toBeVisible();
   await expect(editor).toContainText('input(');
   await expect(output).toHaveCount(0);
   await page.getByRole('button', { name: 'Spis treści', exact: true }).click();
@@ -49,7 +59,8 @@ test('notebook grows and shrinks, retains output after a failed save, and restor
   const instructions = (await page.locator('.notebook-instructions').boundingBox())!;
   const code = (await page.locator('.editor-panel').boundingBox())!;
   const result = (await page.locator('.output-panel').boundingBox())!;
-  expect(code.y).toBeGreaterThanOrEqual(instructions.y + instructions.height);
+  expect(instructions.x).toBeGreaterThan(code.x + code.width);
+  expect(result.x).toBe(code.x);
   expect(result.y).toBeGreaterThan(code.y + code.height);
   await page.screenshot({ path: 'test-results/notebook-desktop.png', fullPage: true });
 });
@@ -67,6 +78,10 @@ test('contents open as an accessible mobile dialog; input, errors and Turtle rem
   await expect(dialog).toBeHidden();
   const run = page.getByRole('button', { name: 'Uruchom', exact: true });
   const next = page.getByRole('button', { name: 'Przejdź dalej', exact: true });
+  const instruction = (await page.locator('.notebook-instructions').boundingBox())!;
+  const mobileEditor = (await page.locator('.editor-panel').boundingBox())!;
+  expect(mobileEditor.y).toBeGreaterThan(instruction.y + instruction.height);
+  await expect(page.getByRole('separator', { name: /Zmień szerokość panelu bocznego/ })).toBeHidden();
   await run.click();
   const input = page.getByRole('textbox', { name: 'Twoja odpowiedź' });
   await expect(input).toBeVisible({ timeout: 60_000 });
@@ -75,6 +90,11 @@ test('contents open as an accessible mobile dialog; input, errors and Turtle rem
   await input.press('Enter');
   await expect(page.getByTestId('stdout')).toContainText('Cześć Ania');
   const editor = page.getByRole('textbox', { name: 'Edytor kodu Python' });
+  const codeBeforeStageChange = await editor.textContent();
+  await next.click();
+  await expect(page.getByRole('heading', { name: 'Zmień powitanie', exact: true })).toBeFocused();
+  await expect(editor).toHaveText(codeBeforeStageChange!);
+  await expect(page.getByTestId('stdout')).toContainText('Cześć Ania');
   await editor.fill('# długa treść programu\n'.repeat(50) + 'raise ValueError("sprawdź")');
   await editor.press('Control+Home');
   await editor.press('Control+Enter');
@@ -84,7 +104,9 @@ test('contents open as an accessible mobile dialog; input, errors and Turtle rem
   await expect(page.getByRole('heading', { name: 'Narysuj kwadrat', exact: true })).toBeVisible();
   await expect(page.locator('.turtle-panel')).toBeVisible();
   const code = (await page.locator('.editor-panel').boundingBox())!;
-  expect((await page.locator('.turtle-panel').boundingBox())!.y).toBeGreaterThan(code.y + code.height);
+  const drawing = (await page.locator('.turtle-panel').boundingBox())!;
+  expect(drawing.y).toBeGreaterThan(code.y + code.height);
+  expect((await page.locator('.output-panel').boundingBox())!.y).toBeGreaterThan(drawing.y + drawing.height);
   await toggle.click();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
@@ -93,7 +115,7 @@ test('contents open as an accessible mobile dialog; input, errors and Turtle rem
   await page.screenshot({ path: 'test-results/notebook-mobile.png', fullPage: true });
 });
 
-test('Turtle stays to the right on desktop and contents collapse after a step change', async ({ page }) => {
+test('Turtle has instructions on the left and drawing above the console on the right', async ({ page }) => {
   await page.goto('/tests/fixtures/notebook.html');
   const toggle = page.getByRole('button', { name: 'Spis treści', exact: true });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
@@ -101,19 +123,29 @@ test('Turtle stays to the right on desktop and contents collapse after a step ch
   await toggle.click();
   const contents = page.locator('#notebook-contents');
   await expect(contents).toBeVisible();
-  expect((await page.locator('.editor-panel').boundingBox())!.width).toBeLessThan(fullWidth - 200);
+  expect((await page.locator('.editor-panel').boundingBox())!.width).toBeLessThan(fullWidth - 100);
   await contents.getByRole('button', { name: /Narysuj kwadrat/ }).click();
   await expect(page.getByRole('heading', { name: 'Narysuj kwadrat', exact: true })).toBeVisible();
   await expect(contents).toBeHidden();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  const instructions = (await page.locator('.notebook-instructions').boundingBox())!;
   const code = (await page.locator('.editor-panel').boundingBox())!;
   const drawing = (await page.locator('.turtle-panel').boundingBox())!;
   const output = (await page.locator('.output-panel').boundingBox())!;
+  expect(code.x).toBeGreaterThan(instructions.x + instructions.width);
   expect(drawing.x).toBeGreaterThan(code.x + code.width);
+  expect(instructions.y).toBe(code.y);
   expect(Math.abs(drawing.y - code.y)).toBeLessThanOrEqual(1);
-  expect(Math.abs(output.x - code.x)).toBeLessThanOrEqual(1);
-  expect(output.y - code.y - code.height).toBeLessThanOrEqual(17);
+  expect(output.x).toBe(drawing.x);
+  expect(output.y).toBeGreaterThan(drawing.y + drawing.height);
+  expect(Math.abs(output.y + output.height - code.y - code.height)).toBeLessThanOrEqual(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Uruchom', exact: true }).click();
+  await expect(page.getByTestId('turtle-canvas')).toHaveAttribute('data-segments', '4', { timeout: 60_000 });
+  await expect(page.getByRole('heading', { name: 'Konsola', exact: true })).toBeInViewport({ ratio: 1 });
+  const editorBottom = await page.locator('.editor-panel').evaluate(element => element.getBoundingClientRect().bottom);
+  const consoleBottom = await page.locator('.output-body').evaluate(element => element.getBoundingClientRect().bottom);
+  expect(Math.abs(editorBottom - consoleBottom)).toBeLessThanOrEqual(1);
   await page.screenshot({ path: 'test-results/notebook-turtle-desktop.png', fullPage: true });
   await toggle.click();
   await expect(page.getByRole('button', { name: 'Następne zadanie', exact: true })).toHaveCount(0);

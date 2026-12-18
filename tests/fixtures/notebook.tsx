@@ -8,7 +8,10 @@ import { pl } from '../../src/i18n/pl';
 import { sampleExercises } from '../../src/exercises/sampleExercise';
 import '../../src/app/styles.css';
 
-const exercises = [sampleExercises[0]!, { ...sampleExercises[0]!, id: 'input-test', title: 'Rozmowa', starterCode: 'print("Cześć", input("Jak masz na imię? "))' }, sampleExercises[1]!];
+const exercises = [sampleExercises[0]!, {
+  ...sampleExercises[0]!, id: 'input-test', title: 'Rozmowa', starterCode: 'print("Cześć", input("Jak masz na imię? "))',
+  instructionsMarkdown: '### Pobierz imię\n<!-- stage: {"slug":"imie"} -->\n\nZapytaj użytkownika o imię.\n\n### Zmień powitanie\n<!-- stage: {"slug":"powitanie"} -->\n\nZmień tekst powitania.',
+}, sampleExercises[1]!];
 function NotebookHarness() {
   const [index, setIndex] = useState(0);
   const [codes, setCodes] = useState(() => exercises.map(e => e.starterCode));

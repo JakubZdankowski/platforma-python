@@ -12,7 +12,13 @@
 .coding-document-tab { display: flex; align-items: center; flex-shrink: 0; gap: var(--space-2); min-height: 34px; padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--border); background: var(--surface-raised); color: var(--text-muted); }
 .coding-document-tab h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-control); font-weight: 600; letter-spacing: normal; line-height: 1.5; scroll-margin-top: var(--space-2); }
 .notebook-instructions { flex-shrink: 0; margin: var(--space-3); padding: var(--space-3); background: var(--surface); border: 0; border-radius: 0; }
-.notebook-reading .notebook-instructions { flex: 1; }
+.notebook-exercise-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(min-content, 1fr) auto; grid-template-areas: 'instructions' 'editor' 'results'; gap: var(--space-2); padding: var(--space-3); }
+.notebook-exercise-grid > .notebook-instructions { grid-area: instructions; position: relative; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.notebook-editor { grid-area: editor; display: grid; min-width: 0; }
+.notebook-results { grid-area: results; display: grid; align-content: start; gap: var(--space-2); min-width: 0; }
+.notebook-exercise-grid .panel-resizer { display: none; }
+.notebook-reading .notebook-exercise-grid { grid-template-rows: 1fr; grid-template-areas: 'instructions'; }
+.notebook-task-title { margin: 0 0 var(--space-2); font-size: var(--font-section); line-height: 1.35; }
 .notebook-item-kind { display: block; color: var(--text-muted); font-size: var(--font-meta); font-weight: 400; }
 .notebook-instructions .markdown { max-width: 95ch; font-size: var(--font-control); line-height: 1.55; }
 .notebook-instructions .markdown :is(h1, h2, h3, h4, h5, h6) { margin-block: var(--space-3) var(--space-2); line-height: 1.4; font-size: var(--font-body); }
@@ -78,11 +84,31 @@
   .notebook-workspace.has-drawing { grid-template-columns: minmax(0, 1fr) minmax(280px, min(34%, 440px)); grid-template-rows: minmax(min-content, 1fr) auto; grid-template-areas: 'editor drawing' 'output drawing'; }
   .notebook-drawing { position: sticky; top: var(--space-2); }
 }
+@container notebook-step (min-width: 660px) {
+  .notebook-page:not(.notebook-with-turtle, .notebook-reading) .notebook-exercise-grid {
+    grid-template-columns: minmax(320px, 1fr) clamp(260px, var(--notebook-instructions-width, 40%), calc(100% - 320px - var(--space-3)));
+    grid-template-rows: minmax(min-content, 1fr) auto;
+    grid-template-areas: 'editor instructions' 'results instructions';
+    column-gap: var(--space-3);
+  }
+  .notebook-exercise-grid .panel-resizer { display: flex; left: calc(-1 * var(--space-3)); width: var(--space-3); }
+}
+@container notebook-step (min-width: 900px) {
+  .notebook-with-turtle .notebook-exercise-grid {
+    grid-template-columns: clamp(208px, 22%, 280px) minmax(0, 1fr) clamp(260px, 30%, 380px);
+    grid-template-rows: 1fr;
+    grid-template-areas: 'instructions editor results';
+    column-gap: var(--space-3);
+  }
+  .notebook-with-turtle .notebook-results { grid-template-rows: auto minmax(min-content, 1fr); }
+  .notebook-with-turtle .notebook-results .output-body { flex-grow: 1; }
+}
 @media (max-width: 720px) {
   .notebook-page.page { --coding-rail-width: 48px; }
   .coding-rail-logo { width: 38px; }
   .coding-document-tab { padding-inline: var(--space-2); }
   .notebook-instructions { margin: var(--space-2); padding: var(--space-2); }
+  .notebook-exercise-grid { padding: var(--space-2); }
   .notebook-workspace { padding-inline: var(--space-2); }
   .notebook-page .editor-header-actions .shortcut { display: none; }
   .notebook-page .run-controls { gap: var(--space-1); }

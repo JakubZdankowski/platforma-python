@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Button } from '../app/ui/Button';
 import { Icon } from '../app/ui/Icon';
 import type { Exercise } from '../exercises/types';
@@ -7,6 +7,7 @@ import { MarkdownInstructions } from '../markdown/MarkdownInstructions';
 import { AccountControlsTarget } from '../app/AccountControlsTarget';
 import blueLogo from '../assets/blue-logo.png';
 import type { StagedInstructions } from '../lessons/instructionStages.mjs';
+import { PanelResizer } from './PanelResizer';
 import './notebook.css';
 
 export interface NotebookLesson { id: string; title: string; disabled?: boolean }
@@ -45,9 +46,14 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
   const panel = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLButtonElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const stageHeading = useRef<HTMLHeadingElement>(null);
+  const taskHeading = useRef<HTMLHeadingElement>(null);
+  const instructionsPanel = useRef<HTMLElement>(null);
+  const editorPanel = useRef<HTMLDivElement>(null);
+  const [instructionsWidth, setInstructionsWidth] = useState<number | null>(null);
   const instruction = instructions[exerciseIndex]!;
   const stage = instruction.stages[stageIndex];
+  const hasCode = exercise.kind !== 'explanation';
+  const instructionTitleId = stage ? 'instruction-stage-title' : lessonTitle ? 'instruction-title' : 'step-title';
   const lastStepInLesson = exerciseIndex === exercises.length - 1 && (!stage || stageIndex === instruction.stages.length - 1);
   const position = `${exercise.id}/${stage?.slug ?? ''}`;
   const previous = useRef(position);
@@ -69,7 +75,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       panel.current?.close();
       setActivePanel(null);
       setFinished(false);
-      const target = stageHeading.current ?? heading.current;
+      const target = taskHeading.current ?? heading.current;
       target?.focus({ preventScroll: true });
       target?.scrollIntoView({ block: 'start' });
     }
@@ -103,7 +109,7 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
       </li>)}</ol>}
     </li>)}</ol></>}
   </>;
-  return <main className={`page notebook-page${exercise.kind === 'explanation' ? ' notebook-reading' : ''}${drawing ? ' notebook-with-turtle' : ''}${open && !mobile ? ' notebook-contents-open' : ''}`}>
+  return <main className={`page notebook-page${!hasCode ? ' notebook-reading' : drawing ? ' notebook-with-turtle' : ''}${open && !mobile ? ' notebook-contents-open' : ''}`}>
     <nav className="coding-activity-bar" aria-label={t.lessonPanels}>
       <div className="coding-activity-top">
         <Button unstyled type="button" className="coding-rail-button" aria-label={t.contents} title={t.contents} aria-expanded={activePanel === 'contents'}
@@ -128,16 +134,24 @@ export function NotebookPage({ messages: t, exercise, exercises, exerciseIndex, 
           <h1 id="step-title" ref={heading} tabIndex={-1} title={lessonTitle ?? exercise.title}>{lessonTitle ?? exercise.title}</h1>
         </div>
         {warning && <div className="work-warning" role="alert">{warning}</div>}
-        <section className="notebook-instructions" aria-labelledby={stage ? 'instruction-stage-title' : 'step-title'}>
-          {stage && <div className="notebook-stage-heading"><h2 id="instruction-stage-title" ref={stageHeading} tabIndex={-1}>{stage.title}</h2><span>{t.stageCount(stageIndex + 1, instruction.stages.length)}</span></div>}
-          {instruction.overview && <details className="notebook-project-overview"><summary>{t.projectIntroduction}</summary><MarkdownInstructions markdown={instruction.overview} /></details>}
-          <MarkdownInstructions key={`${exercise.id}/${stage?.slug ?? ''}`} markdown={stage?.markdown ?? exercise.instructionsMarkdown} />
-        </section>
-        {exercise.kind !== 'explanation' && <div className={`notebook-workspace${drawing ? ' has-drawing' : ''}`}>
-          {editor}
-          {drawing && <div className="notebook-drawing">{drawing}</div>}
-          <div className="notebook-output">{output}</div>
-        </div>}
+        <div className="notebook-exercise-grid"
+          style={instructionsWidth === null ? undefined : { '--notebook-instructions-width': `${instructionsWidth}px` } as CSSProperties}>
+          <section ref={instructionsPanel} className="notebook-instructions" aria-labelledby={instructionTitleId}>
+            {hasCode && !drawing && <PanelResizer label={t.resizeSidebar} editorRef={editorPanel} outputRef={instructionsPanel} onResize={setInstructionsWidth} />}
+            {stage
+              ? <div className="notebook-stage-heading"><h2 id={instructionTitleId} ref={taskHeading} tabIndex={-1}>{stage.title}</h2><span>{t.stageCount(stageIndex + 1, instruction.stages.length)}</span></div>
+              : lessonTitle && <h2 className="notebook-task-title" id={instructionTitleId} ref={taskHeading} tabIndex={-1}>{exercise.title}</h2>}
+            {instruction.overview && <details className="notebook-project-overview"><summary>{t.projectIntroduction}</summary><MarkdownInstructions markdown={instruction.overview} /></details>}
+            <MarkdownInstructions key={`${exercise.id}/${stage?.slug ?? ''}`} markdown={stage?.markdown ?? exercise.instructionsMarkdown} />
+          </section>
+          {hasCode && <>
+            <div className="notebook-editor" ref={editorPanel}>{editor}</div>
+            <div className="notebook-results">
+              {drawing}
+              {output}
+            </div>
+          </>}
+        </div>
         <footer className="notebook-statusbar">
           <span className="notebook-step-count" aria-live="polite">{stage ? t.stageCount(stageIndex + 1, instruction.stages.length) : t.stepCount(exerciseIndex + 1, exercises.length)}</span>
           {finished && <span className="notebook-finished" role="status">{t.chooseNextLesson}</span>}
